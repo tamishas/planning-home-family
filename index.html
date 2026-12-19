@@ -124,17 +124,12 @@
             ➕ Nouvel événement
         </button>
     </div>
-
-    <!-- Sélecteur de profil + bouton Planning frigo -->
-     <!-- Sélecteur de profil + bouton Planning frigo -->
-    <div id="top-controls" class="no-print hidden sm:flex max-w-3xl w-full flex-wrap items-center justify-center gap-2 mb-4 relative z-10">
-    <div class="no-print max-w-3xl w-full flex flex-wrap items-center justify-center gap-2 mb-4 relative z-10">
-        <div id="profile-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
+<!-- Sélecteur de profil + bouton Planning frigo -->
+    <div id="top-controls" class="no-print hidden sm:flex max-w-3xl w-full flex-wrap items-center justify-center gap-2 mb-4 relative z-10">        <div id="profile-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
         <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-pine border border-stone-300 text-xs font-semibold px-3 py-2 rounded-full shadow-sm transition">
             <span>🖨️</span> Planning frigo
         </button>
     </div>
-
     <!-- Simulateur de téléphone -->
     <!-- Application plein écran sur mobile, centrée sur ordinateur -->
     <main class="no-print w-full max-w-[480px] sm:my-4 relative z-10 flex-1 flex flex-col">
@@ -206,8 +201,8 @@
             <!-- Contenu scrollable -->
             <div id="screen-content" class="flex-1 p-3 space-y-3 overflow-y-auto pb-20"></div>
 
-            <<!-- Barre de navigation basse -->
-            <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold fixed sm:absolute bottom-0 inset-x-0 sm:rounded-b-[28px] z-30">
+<!-- Barre de navigation basse -->
+             <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold fixed sm:absolute bottom-0 inset-x-0 sm:rounded-b-[28px] z-30">
                 <button onclick="setTab('tasks')" id="tab-tasks" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-pine">
                     <span class="text-base">✅</span>
                     <span>Tâches</span>
@@ -846,8 +841,18 @@
 
         let store = loadStore();
         let state = store.events.find(e => e.id === store.activeEventId) || store.events[0];
-        let activeProfile = 'parent';
-        let activeTab = 'tasks';
+const urlUser = new URLSearchParams(window.location.search).get('u');
+        if (urlUser && ['parent', 'assiya', 'shams', 'miya'].includes(urlUser)) {
+            localStorage.setItem('atelier_device_profile', urlUser);
+        }
+        const lockedProfile = localStorage.getItem('atelier_device_profile');
+        let activeProfile = lockedProfile || 'parent';
+        let adminMode = false;
+
+        function toggleAdminMode() {
+            adminMode = !adminMode;
+            render();
+        }        let activeTab = 'tasks';
         let expandedTasks = new Set();
 
         function toggleTaskExpand(taskId) {
@@ -1916,8 +1921,7 @@
 
             // Actions d'en-tête
             const headerActions = document.getElementById('header-actions');
-            if (activeProfile === 'parent') {
-                const count = state.requests.length;
+if (activeProfile === 'parent') {                const count = state.requests.length;
                 headerActions.innerHTML = `
                     <button onclick="toggleAdminMode()" class="${adminMode ? 'bg-amber-400 text-pine' : 'bg-white/15 text-white'} hover:opacity-90 text-[11px] font-bold px-2.5 py-1 rounded-full">
                         ${adminMode ? '✅ Quitter Admin' : '⚙️ Admin'}
@@ -1980,8 +1984,7 @@
             const content = document.getElementById('screen-content');
             if (activeTab === 'tasks') {
                 let html = '';
-                // Outils Admin
-                if (activeProfile === 'parent') {
+                if (activeProfile === 'parent' && adminMode) {
                     html += `
                         <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-2">
                             <div class="text-xs font-extrabold text-pine">Outils Administrateur</div>
@@ -2035,7 +2038,7 @@
                                     <div class="flex items-center gap-1.5 flex-wrap mb-1">
                                         ${getPriorityBadge(t.priority, t.due)}
                                         ${getCoWorkersBadge(t)}
-                                        ${activeProfile === 'parent' ? `<button onclick="openEditDateModal('${t.id}')" title="Modifier la date" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600">✎ Date</button><button onclick="openEditTaskModal('${t.id}')" title="Modifier la mission" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800">✎ Tâche</button>` : ''}
+                                        ${activeProfile === 'parent' && adminMode ? `<button onclick="openEditDateModal('${t.id}')" title="Modifier la date" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600">✎ Date</button><button onclick="openEditTaskModal('${t.id}')" title="Modifier la mission" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800">✎ Tâche</button>` : ''}
                                     </div>
                                     <button type="button" onclick="toggleTaskExpand('${t.id}')" class="w-full text-left flex items-center justify-between gap-2 group">
                                         <h3 class="text-sm font-extrabold text-stone-800 group-hover:text-pine transition ${t.done ? 'line-through text-stone-400' : ''}">${t.title}</h3>
@@ -2059,12 +2062,12 @@
                                                     <button onclick="startTimer(${s.min}, '${s.text.replace(/'/g, "\\'")}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-1 rounded-lg">⏱ ${s.min}m</button>
                                                     <button onclick="openEditTimeModal('${t.id}', '${s.id}')" title="Modifier le temps" class="bg-stone-200 hover:bg-stone-300 text-stone-700 text-[10px] font-bold px-1.5 py-1 rounded-lg">✎</button>
                                                 ` : ''}
-                                                ${activeProfile === 'parent' ? `<button onclick="openEditSubtaskModal('${t.id}', '${s.id}')" title="Modifier l'étape" class="text-stone-500 hover:text-pine text-[11px] font-bold px-1">✎</button><button onclick="deleteSubtask('${t.id}', '${s.id}')" title="Supprimer l'étape" class="text-rose-400 hover:text-rose-600 text-[11px] font-bold px-1">✕</button>` : ''}
+                                                ${(activeProfile === 'parent' && adminMode) ? `<button onclick="openEditSubtaskModal('${t.id}', '${s.id}')" title="Modifier l'étape" class="text-stone-500 hover:text-pine text-[11px] font-bold px-1">✎</button><button onclick="deleteSubtask('${t.id}', '${s.id}')" title="Supprimer l'étape" class="text-rose-400 hover:text-rose-600 text-[11px] font-bold px-1">✕</button>` : ''}
                                             </div>
                                         </div>
                                     `).join('')}
                                 </div>
-                                ${activeProfile === 'parent' ? `
+                                ${(activeProfile === 'parent' && adminMode) ? `
                                     <button onclick="openAddSubtaskModal('${t.id}')" class="mt-2 w-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold py-1.5 rounded-xl">➕ Ajouter une étape</button>
                                 ` : ''}
                                 ${activeProfile !== 'parent' && !t.done ? `
@@ -2107,7 +2110,7 @@
                                     </div>
                                     <div class="flex flex-col items-end gap-1 shrink-0">
                                         <span class="text-xs font-extrabold ${t.done ? 'text-emerald-700' : 'text-stone-600'}">${subDone}/${t.subtasks.length}</span>
-                                        ${activeProfile === 'parent' ? `<button onclick="openEditTaskModal('${t.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">✎ Modifier / Qui</button>` : ''}
+                                        ${activeProfile === 'parent' && adminMode ? `<button onclick="openEditTaskModal('${t.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">✎ Modifier / Qui</button>` : ''}
                                         ${canOffer ? `<button onclick="offerHelp('${t.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-1 rounded-lg">Je peux aider 🙋</button>` : ''}
                                     </div>
                                 </div>
