@@ -1,0 +1,17 @@
+{
+  "name": "Atelier des Fêtes",
+  "short_name": "Fêtes",
+  "description": "Planning familial et tâches de la maison",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf6ef",
+  "theme_color": "#1e3a2f",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3791/3791345.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
