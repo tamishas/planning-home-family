@@ -75,7 +75,7 @@
     </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-cream text-stone-800 min-h-screen flex flex-col items-center py-5 px-3 sm:px-4 relative overflow-x-hidden">
+<body class="bg-cream text-stone-800 min-h-screen flex flex-col items-center p-0 sm:py-5 sm:px-4 relative overflow-x-hidden">
 
     <!-- Décoration soft : boules de Noël minimalistes dans les coins + flocons discrets -->
     <div class="no-print fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
@@ -134,16 +134,12 @@
     </div>
 
     <!-- Simulateur de téléphone -->
-    <main class="no-print w-full max-w-[400px] bg-stone-900 rounded-[44px] p-3 shadow-2xl border-4 border-stone-800 relative z-10">
-        <!-- Encoche -->
-        <div class="w-28 h-5 bg-stone-900 rounded-b-2xl mx-auto absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center">
-            <div class="w-10 h-1.5 bg-stone-700 rounded-full"></div>
-        </div>
-
-        <!-- Écran du téléphone -->
-        <div class="bg-[#faf6ef] rounded-[34px] overflow-hidden min-h-[680px] flex flex-col relative">
+    <!-- Application plein écran sur mobile, centrée sur ordinateur -->
+    <main class="no-print w-full max-w-[480px] sm:my-4 relative z-10 flex-1 flex flex-col">
+        <!-- Conteneur de l'application -->
+        <div class="bg-[#faf6ef] sm:rounded-[28px] sm:shadow-xl sm:border sm:border-stone-200 overflow-hidden min-h-[100dvh] sm:min-h-[680px] flex flex-col relative">
             <!-- Bandeau supérieur -->
-            <div class="bg-pine text-white pt-8 pb-4 px-4 rounded-b-3xl shadow-md relative overflow-hidden">
+            <div class="bg-pine text-white pt-6 pb-4 px-4 rounded-b-3xl shadow-md relative overflow-hidden">
                 <!-- Boules de Noël & flocons discrets sur le bandeau vert du téléphone -->
                 <svg class="absolute top-0 left-1 w-14 h-24 opacity-25 pointer-events-none" viewBox="0 0 100 160" fill="none" aria-hidden="true">
                     <line x1="28" y1="0" x2="28" y2="50" stroke="#f3d999" stroke-width="2"/>
@@ -208,8 +204,8 @@
             <!-- Contenu scrollable -->
             <div id="screen-content" class="flex-1 p-3 space-y-3 overflow-y-auto pb-20"></div>
 
-            <!-- Barre de navigation basse -->
-            <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold absolute bottom-0 inset-x-0 rounded-b-[34px]">
+            <<!-- Barre de navigation basse -->
+            <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold fixed sm:absolute bottom-0 inset-x-0 sm:rounded-b-[28px] z-30">
                 <button onclick="setTab('tasks')" id="tab-tasks" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-pine">
                     <span class="text-base">✅</span>
                     <span>Tâches</span>
