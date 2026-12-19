@@ -108,8 +108,8 @@
         <span class="snowflake" style="left: 91%; animation-duration: 19s; animation-delay: 6s;   font-size: 13px;">❄</span>
     </div>
 
-    <!-- En-tête extérieur au téléphone -->
-    <header class="no-print max-w-3xl w-full text-center mb-4 relative z-10">
+    <!-- En-tête extérieur (masqué sur téléphone pour un vrai look d'appli) -->
+    <header class="no-print hidden sm:block max-w-3xl w-full text-center mb-4 relative z-10">
         <div class="inline-flex items-center gap-2 bg-white/90 border border-stone-200 px-3 py-1 rounded-full text-xs font-semibold text-pine shadow-sm mb-2">
             <span id="event-header-emoji">🎄</span> <span id="event-header-name">Noël 2026</span>
         </div>
@@ -126,6 +126,8 @@
     </div>
 
     <!-- Sélecteur de profil + bouton Planning frigo -->
+     <!-- Sélecteur de profil + bouton Planning frigo -->
+    <div id="top-controls" class="no-print hidden sm:flex max-w-3xl w-full flex-wrap items-center justify-center gap-2 mb-4 relative z-10">
     <div class="no-print max-w-3xl w-full flex flex-wrap items-center justify-center gap-2 mb-4 relative z-10">
         <div id="profile-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
         <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-pine border border-stone-300 text-xs font-semibold px-3 py-2 rounded-full shadow-sm transition">
@@ -1917,9 +1919,14 @@
             if (activeProfile === 'parent') {
                 const count = state.requests.length;
                 headerActions.innerHTML = `
-                    <button onclick="openRequestsModal()" class="relative bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
-                        🔔 ${count > 0 ? `<span class="bg-rose-500 text-white px-1.5 rounded-full ml-0.5">${count}</span>` : 'Demandes'}
+                    <button onclick="toggleAdminMode()" class="${adminMode ? 'bg-amber-400 text-pine' : 'bg-white/15 text-white'} hover:opacity-90 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                        ${adminMode ? '✅ Quitter Admin' : '⚙️ Admin'}
                     </button>
+                    ${adminMode ? `
+                        <button onclick="openRequestsModal()" class="relative bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                            🔔 ${count > 0 ? `<span class="bg-rose-500 text-white px-1.5 rounded-full ml-0.5">${count}</span>` : ''}
+                        </button>
+                    ` : ''}
                 `;
             } else {
                 headerActions.innerHTML = `
