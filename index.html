@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier des Fêtes — Aperçu Interactif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        cream: '#faf6ef',
+                        pine: '#1e3a2f',
+                        gold: '#c89b3c'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes soft-fall {
+            0% { transform: translateY(-12px) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.35; }
+            85% { opacity: 0.3; }
+            100% { transform: translateY(100vh) rotate(25deg); opacity: 0; }
+        }
+        .snowflake {
+            position: fixed;
+            top: -12px;
+            color: #c89b3c;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            opacity: 0;
+            animation: soft-fall linear infinite;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(180px) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confetti-fall 1.2s ease-out forwards;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #print-modal-content, #print-modal-content * { visibility: visible; }
+            #print-modal-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 12px !important;
+            }
+            .no-print { display: none !important; }
+            @page { size: landscape; margin: 8mm; }
+        }
+    </style>
+</head>
+<body class="bg-cream text-stone-800 min-h-screen flex flex-col items-center py-5 px-3 sm:px-4 relative overflow-x-hidden">
+
+    <!-- Décoration soft : boules de Noël minimalistes dans les coins + flocons discrets -->
+    <div class="no-print fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <svg class="absolute top-0 left-3 sm:left-10 w-20 sm:w-24 h-36 sm:h-40 opacity-20" viewBox="0 0 100 160" fill="none">
+            <line x1="28" y1="0" x2="28" y2="55" stroke="#1e3a2f" stroke-width="1.5"/>
+            <rect x="23" y="53" width="10" height="5" rx="1.5" fill="#c89b3c"/>
+            <circle cx="28" cy="76" r="18" fill="#1e3a2f"/>
+            <path d="M16 70 Q28 82 40 70" stroke="#f3d999" stroke-width="1.5" fill="none"/>
+            <line x1="72" y1="0" x2="72" y2="85" stroke="#c89b3c" stroke-width="1.5"/>
+            <rect x="67" y="83" width="10" height="5" rx="1.5" fill="#1e3a2f"/>
+            <circle cx="72" cy="108" r="20" fill="#c89b3c"/>
+            <circle cx="72" cy="108" r="12" stroke="#faf6ef" stroke-width="1" stroke-dasharray="3 3"/>
+        </svg>
+        <svg class="absolute top-0 right-3 sm:right-10 w-20 sm:w-24 h-36 sm:h-40 opacity-20" viewBox="0 0 100 160" fill="none">
+            <line x1="26" y1="0" x2="26" y2="75" stroke="#c89b3c" stroke-width="1.5"/>
+            <rect x="21" y="73" width="10" height="5" rx="1.5" fill="#1e3a2f"/>
+            <circle cx="26" cy="96" r="18" fill="#c89b3c"/>
+            <path d="M14 96 H38" stroke="#faf6ef" stroke-width="1.2"/>
+            <line x1="72" y1="0" x2="72" y2="48" stroke="#1e3a2f" stroke-width="1.5"/>
+            <rect x="67" y="46" width="10" height="5" rx="1.5" fill="#1e3a2f"/>
+            <circle cx="72" cy="68" r="17" fill="#1e3a2f"/>
+            <circle cx="72" cy="68" r="4" fill="#f3d999"/>
+        </svg>
+        <span class="snowflake" style="left: 6%;  animation-duration: 18s; animation-delay: 0s;   font-size: 13px;">❄</span>
+        <span class="snowflake" style="left: 18%; animation-duration: 24s; animation-delay: 4s;   font-size: 11px;">✦</span>
+        <span class="snowflake" style="left: 31%; animation-duration: 21s; animation-delay: 9s;   font-size: 15px;">❄</span>
+        <span class="snowflake" style="left: 48%; animation-duration: 26s; animation-delay: 2s;   font-size: 12px;">❄</span>
+        <span class="snowflake" style="left: 64%; animation-duration: 20s; animation-delay: 7s;   font-size: 11px;">✦</span>
+        <span class="snowflake" style="left: 79%; animation-duration: 23s; animation-delay: 1s;   font-size: 16px;">❄</span>
+        <span class="snowflake" style="left: 91%; animation-duration: 19s; animation-delay: 6s;   font-size: 13px;">❄</span>
+    </div>
+
+    <!-- En-tête extérieur au téléphone -->
+    <header class="no-print max-w-3xl w-full text-center mb-4 relative z-10">
+        <div class="inline-flex items-center gap-2 bg-white/90 border border-stone-200 px-3 py-1 rounded-full text-xs font-semibold text-pine shadow-sm mb-2">
+            <span id="event-header-emoji">🎄</span> <span id="event-header-name">Noël 2026</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-pine tracking-tight">Aperçu visuel sur téléphone</h1>
+        <p class="text-xs sm:text-sm text-stone-600 mt-1">Changez de prénom ou d'événement ci-dessous. Tout est modifiable en mode Administrateur.</p>
+    </header>
+
+    <!-- Barre d'événements (multi-événements & modèles réutilisables) -->
+    <div class="no-print max-w-3xl w-full flex flex-wrap items-center justify-center gap-2 mb-3 relative z-10">
+        <div id="event-switcher" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+        <button onclick="openNewEventModal()" class="inline-flex items-center gap-1 bg-pine hover:bg-pine/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm transition">
+            ➕ Nouvel événement
+        </button>
+    </div>
+
+    <!-- Sélecteur de profil + bouton Planning frigo -->
+    <div class="no-print max-w-3xl w-full flex flex-wrap items-center justify-center gap-2 mb-4 relative z-10">
+        <div id="profile-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
+        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-pine border border-stone-300 text-xs font-semibold px-3 py-2 rounded-full shadow-sm transition">
+            <span>🖨️</span> Planning frigo
+        </button>
+    </div>
+
+    <!-- Simulateur de téléphone -->
+    <main class="no-print w-full max-w-[400px] bg-stone-900 rounded-[44px] p-3 shadow-2xl border-4 border-stone-800 relative z-10">
+        <!-- Encoche -->
+        <div class="w-28 h-5 bg-stone-900 rounded-b-2xl mx-auto absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center">
+            <div class="w-10 h-1.5 bg-stone-700 rounded-full"></div>
+        </div>
+
+        <!-- Écran du téléphone -->
+        <div class="bg-[#faf6ef] rounded-[34px] overflow-hidden min-h-[680px] flex flex-col relative">
+            <!-- Bandeau supérieur -->
+            <div class="bg-pine text-white pt-8 pb-4 px-4 rounded-b-3xl shadow-md relative overflow-hidden">
+                <!-- Boules de Noël & flocons discrets sur le bandeau vert du téléphone -->
+                <svg class="absolute top-0 left-1 w-14 h-24 opacity-25 pointer-events-none" viewBox="0 0 100 160" fill="none" aria-hidden="true">
+                    <line x1="28" y1="0" x2="28" y2="50" stroke="#f3d999" stroke-width="2"/>
+                    <rect x="23" y="48" width="10" height="5" rx="1.5" fill="#c89b3c"/>
+                    <circle cx="28" cy="70" r="18" fill="#c89b3c"/>
+                    <path d="M16 65 Q28 77 40 65" stroke="#faf6ef" stroke-width="1.5" fill="none"/>
+                </svg>
+                <svg class="absolute top-0 right-1 w-16 h-28 opacity-25 pointer-events-none" viewBox="0 0 100 160" fill="none" aria-hidden="true">
+                    <line x1="28" y1="0" x2="28" y2="68" stroke="#f3d999" stroke-width="2"/>
+                    <rect x="23" y="66" width="10" height="5" rx="1.5" fill="#c89b3c"/>
+                    <circle cx="28" cy="88" r="17" fill="#c89b3c"/>
+                    <line x1="72" y1="0" x2="72" y2="40" stroke="#faf6ef" stroke-width="1.5"/>
+                    <circle cx="72" cy="56" r="13" fill="#f3d999"/>
+                </svg>
+                <span class="absolute top-4 left-1/3 text-amber-200/30 text-xs pointer-events-none select-none">❄</span>
+                <span class="absolute bottom-3 right-1/3 text-amber-200/25 text-sm pointer-events-none select-none">❄</span>
+                <span class="absolute top-10 right-1/2 text-white/20 text-[10px] pointer-events-none select-none">✦</span>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span id="christmas-countdown" class="inline-flex items-center gap-1 bg-white/15 text-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                            🎄 Noël dans J-6
+                        </span>
+                        <div id="header-actions" class="flex items-center gap-1.5"></div>
+                    </div>
+                    <div class="flex items-end justify-between gap-2">
+                        <div>
+                            <h2 id="screen-title" class="text-lg font-extrabold leading-tight">Mon espace</h2>
+                            <p id="screen-subtitle" class="text-xs text-emerald-100/90 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <!-- Deux barres de progression compactes : Maison + Individuelle -->
+                    <div class="mt-2.5 space-y-2">
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] mb-1">
+                                <span class="uppercase tracking-wider text-emerald-200/90 font-semibold">🏠 Maison prête pour Noël</span>
+                                <span id="house-progress-text" class="font-extrabold text-emerald-200">0% (0/12)</span>
+                            </div>
+                            <div class="w-full bg-white/15 rounded-full h-1.5 overflow-hidden">
+                                <div id="house-progress-bar" class="bg-emerald-300 h-1.5 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] mb-1">
+                                <span id="personal-progress-label" class="uppercase tracking-wider text-amber-200 font-semibold">Ma progression</span>
+                                <span id="personal-progress-text" class="font-extrabold text-amber-300">0% (0/4)</span>
+                            </div>
+                            <div class="w-full bg-white/15 rounded-full h-1.5 overflow-hidden">
+                                <div id="personal-progress-bar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone alerte en direct (enfants) -->
+            <div id="live-alert-banner" class="px-3 pt-3 hidden"></div>
+
+            <!-- Zone chrono actif -->
+            <div id="active-timer-bar" class="px-3 pt-3 hidden"></div>
+
+            <!-- Contenu scrollable -->
+            <div id="screen-content" class="flex-1 p-3 space-y-3 overflow-y-auto pb-20"></div>
+
+            <!-- Barre de navigation basse -->
+            <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold absolute bottom-0 inset-x-0 rounded-b-[34px]">
+                <button onclick="setTab('tasks')" id="tab-tasks" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-pine">
+                    <span class="text-base">✅</span>
+                    <span>Tâches</span>
+                </button>
+                <button onclick="setTab('family')" id="tab-family" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-stone-400">
+                    <span class="text-base">🏠</span>
+                    <span>Famille</span>
+                </button>
+                <button onclick="setTab('agenda')" id="tab-agenda" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-stone-400">
+                    <span class="text-base">📅</span>
+                    <span>Rendez-vous</span>
+                </button>
+            </nav>
+        </div>
+    </main>
+
+    <!-- Modale Proposer un ajout (Enfant) -->
+    <div id="propose-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+            <h3 class="text-base font-bold text-pine mb-1">Proposer un ajout</h3>
+            <p class="text-xs text-stone-500 mb-3">Votre demande sera envoyée à l'administrateur pour validation.</p>
+            <input id="propose-input" type="text" placeholder="Ex : Faire un dessert avec Taos..." class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pine/30 mb-3">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeProposeModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="submitProposal()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Envoyer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Demandes (Admin) -->
+    <div id="requests-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-bold text-pine">🔔 Demandes reçues</h3>
+                <button onclick="closeRequestsModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold">&times;</button>
+            </div>
+            <div id="requests-list" class="space-y-2 overflow-y-auto flex-1 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Modale Appeler / Lancer une tâche (Admin) -->
+    <div id="call-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-bold text-pine">📣 Appeler / Lancer une tâche</h3>
+                <button onclick="closeCallModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-stone-500 mb-2">Qui voulez-vous prévenir ?</p>
+            <div class="flex flex-wrap gap-2 mb-3">
+                <label class="inline-flex items-center gap-1.5 bg-stone-100 px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" value="assiya" class="call-target rounded"> 🧋 Assiya
+                </label>
+                <label class="inline-flex items-center gap-1.5 bg-stone-100 px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" value="shams" class="call-target rounded"> 🎮 Shams
+                </label>
+                <label class="inline-flex items-center gap-1.5 bg-stone-100 px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" value="miya" class="call-target rounded"> 🍄 Miya
+                </label>
+                <button type="button" onclick="selectAllCallTargets()" class="text-xs font-semibold text-pine underline">Tout le monde</button>
+            </div>
+            <p class="text-xs text-stone-500 mb-1">Tâche rapide ou message :</p>
+            <select id="call-quick-select" onchange="applyQuickCall()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs mb-2 bg-white">
+                <option value="">— Choisir une tâche rapide —</option>
+                <option value="C'est le moment de ranger le salon !">Rangement du salon</option>
+                <option value="Peux-tu venir aider à vider les poubelles ?">Vider les poubelles</option>
+                <option value="On va ranger le bois ensemble !">Ranger le bois</option>
+                <option value="On démarre le rangement de ta chambre !">Ranger sa chambre</option>
+            </select>
+            <textarea id="call-message" rows="2" placeholder="Ex : C'est le moment de ranger le salon, j'ai besoin d'un coup de main !" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pine/30 mb-3"></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeCallModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="sendLiveAlert()" class="px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Envoyer l'alerte</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Planning Frigo imprimable -->
+    <div id="print-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div id="print-modal-content" class="bg-white rounded-2xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl border border-stone-200 my-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-200">
+                <div>
+                    <h2 class="text-xl font-extrabold text-pine">🎄 Planning Frigo — Atelier des Fêtes 2026</h2>
+                    <p class="text-xs text-stone-500">Tableau familial coloré prêt à imprimer et à cocher au stylo.</p>
+                </div>
+                <div class="no-print flex items-center gap-2">
+                    <button onclick="window.print()" class="bg-pine hover:bg-pine/90 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">🖨️ Imprimer / PDF</button>
+                    <button onclick="closePrintModal()" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold px-3 py-2 rounded-xl">Fermer</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-pine text-white">
+                            <th class="border border-stone-300 p-2 text-left">Priorité / Échéance</th>
+                            <th class="border border-stone-300 p-2 text-left">Pièce / Mission</th>
+                            <th class="border border-stone-300 p-2 text-center">Qui</th>
+                            <th class="border border-stone-300 p-2 text-left">Micro-étapes à cocher</th>
+                            <th class="border border-stone-300 p-2 text-center w-16">Fait ?</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-table-body"></tbody>
+                </table>
+            </div>
+            <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs">
+                <div class="font-bold text-amber-900 mb-1">📅 Grands rendez-vous de la semaine :</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-amber-900/90">
+                    <div>• <strong>Dim. 20 déc.</strong> : Promenade à Brive &amp; Feu d'artifice</div>
+                    <div>• <strong>Lun. 21 déc.</strong> : 14h30–19h Anniv Shams (15h–17h Bowling) + 3 copains dorment</div>
+                    <div>• <strong>Mar. 22 déc.</strong> : 9h Médecin • 12h30 Maman, Alain &amp; Taos • 14h45 Kiné Assiya</div>
+                    <div>• <strong>Jeu. 24 déc.</strong> : Grand Repas de Noël • 20h30 Aller chercher Saïd</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Modifier le temps (Assiya) -->
+    <div id="edit-time-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl">
+            <h3 class="text-base font-bold text-pine mb-1">⏱️ Modifier la durée</h3>
+            <p id="edit-time-label" class="text-xs text-stone-500 mb-3"></p>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+                <button type="button" onclick="setQuickTime(5)" class="px-2.5 py-1 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg">5 min</button>
+                <button type="button" onclick="setQuickTime(10)" class="px-2.5 py-1 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg">10 min</button>
+                <button type="button" onclick="setQuickTime(15)" class="px-2.5 py-1 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg">15 min</button>
+                <button type="button" onclick="setQuickTime(20)" class="px-2.5 py-1 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg">20 min</button>
+                <button type="button" onclick="setQuickTime(30)" class="px-2.5 py-1 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg">30 min</button>
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+                <input id="edit-time-input" type="number" min="1" max="180" class="w-24 border border-stone-300 rounded-xl px-3 py-1.5 text-sm font-bold text-pine focus:outline-none focus:ring-2 focus:ring-pine/30">
+                <span class="text-xs font-semibold text-stone-600">minutes</span>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeEditTimeModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="saveEditTime()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Modifier la date / échéance (Admin) -->
+    <div id="edit-date-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl">
+            <h3 class="text-base font-bold text-pine mb-1">📅 Modifier la date</h3>
+            <p id="edit-date-label" class="text-xs text-stone-500 mb-3"></p>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+                <button type="button" onclick="setQuickDate('Avant lun. midi')" class="px-2 py-1 text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 rounded-lg">Avant lun. midi</button>
+                <button type="button" onclick="setQuickDate('Avant mar. midi')" class="px-2 py-1 text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg">Avant mar. midi</button>
+                <button type="button" onclick="setQuickDate('Mer. 23 déc.')" class="px-2 py-1 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg">Mer. 23 déc.</button>
+                <button type="button" onclick="setQuickDate('Jeu. 24 déc.')" class="px-2 py-1 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg">Jeu. 24 déc.</button>
+                <button type="button" onclick="setQuickDate('Après Noël')" class="px-2 py-1 text-[11px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg">Après Noël</button>
+            </div>
+            <input id="edit-date-input" type="text" placeholder="Ex : Mar. 22 déc. matin" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-pine focus:outline-none focus:ring-2 focus:ring-pine/30 mb-3">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeEditDateModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="saveEditDate()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Nouvel événement / Dupliquer un modèle -->
+    <div id="new-event-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+            <h3 class="text-base font-bold text-pine mb-1">🎉 Créer / Réutiliser un événement</h3>
+            <p class="text-xs text-stone-500 mb-3">Créez un nouvel événement vierge ou dupliquez l'événement actuel (idéal pour garder votre planning de Noël pour l'année prochaine !).</p>
+            <div class="space-y-2.5 mb-3">
+                <div>
+                    <label class="text-[11px] font-bold text-stone-600 block mb-1">Nom de l'événement</label>
+                    <input id="new-event-name" type="text" placeholder="Ex : Noël 2027, Vacances d'été, Anniversaire..." class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pine/30">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-600 block mb-1">Icône</label>
+                        <select id="new-event-emoji" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs bg-white">
+                            <option value="🎄">🎄 Noël</option>
+                            <option value="🏖️">🏖️ Vacances</option>
+                            <option value="🎂">🎂 Anniversaire</option>
+                            <option value="🏡">🏡 Maison / Tri</option>
+                            <option value="🎉">🎉 Fête</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-600 block mb-1">Badge décompte</label>
+                        <input id="new-event-countdown" type="text" placeholder="Ex : Départ J-10" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pine/30">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                    <input id="new-event-duplicate" type="checkbox" checked class="w-4 h-4 accent-emerald-700">
+                    <span class="text-[11px] font-semibold text-amber-900">Dupliquer les tâches &amp; étapes actuelles (toutes décochées)</span>
+                </label>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeNewEventModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="createEvent()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Éditer / Ajouter une Tâche (Admin) -->
+    <div id="edit-task-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+            <h3 id="edit-task-modal-title" class="text-base font-bold text-pine mb-2">✎ Modifier la mission</h3>
+            <div class="space-y-2.5 mb-3">
+                <div>
+                    <label class="text-[11px] font-bold text-stone-600 block mb-1">Titre de la mission / pièce</label>
+                    <input id="task-edit-title" type="text" placeholder="Ex : Préparer les valises" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pine/30">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-600 block mb-1">Qui fait cette tâche ?</label>
+                        <select id="task-edit-owner" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs bg-white font-semibold">
+                            <option value="parent">🎄 Parent</option>
+                            <option value="assiya">🧋 Assiya</option>
+                            <option value="shams">🎮 Shams</option>
+                            <option value="miya">🍄 Miya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-600 block mb-1">Priorité</label>
+                        <select id="task-edit-priority" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs bg-white font-semibold">
+                            <option value="1">1️⃣ Priorité haute</option>
+                            <option value="2">2️⃣ Priorité moyenne</option>
+                            <option value="3">3️⃣ Tranquille</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-stone-600 block mb-1">Jour / Échéance</label>
+                    <input id="task-edit-due" type="text" placeholder="Ex : Avant lun. midi" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pine/30">
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <button id="task-delete-btn" type="button" onclick="deleteEditingTask()" class="px-2.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl hidden">🗑️ Supprimer</button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="closeEditTaskModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                    <button onclick="saveEditTask()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Ajouter une micro-étape (Admin) -->
+    <div id="add-subtask-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl">
+            <h3 class="text-base font-bold text-pine mb-1">➕ Ajouter une étape</h3>
+            <p id="add-subtask-label" class="text-xs text-stone-500 mb-3"></p>
+            <input id="add-subtask-text" type="text" placeholder="Ex : Passer la serpillière" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-pine/30">
+            <div class="flex items-center gap-2 mb-3">
+                <input id="add-subtask-min" type="number" min="1" max="180" placeholder="Min (optionnel)" class="w-28 border border-stone-300 rounded-xl px-3 py-1.5 text-xs">
+                <span class="text-[11px] text-stone-500">minutes (chrono)</span>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeAddSubtaskModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="saveNewSubtask()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Ajouter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Dictée Vocale (Web Speech API fr-FR) -->
+    <div id="voice-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-bold text-pine">🎤 Dicter une tâche</h3>
+                <button onclick="closeVoiceModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold">&times;</button>
+            </div>
+            <p class="text-[11px] text-stone-500 mb-3">Exemples : <em>« Pour Shams salon passer l'aspirateur »</em> ou <em>« Ajouter acheter du pain à Courses &amp; Cadeaux »</em></p>
+
+            <div id="voice-status-box" class="flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 mb-3">
+                <span id="voice-pulse-dot" class="w-3 h-3 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                <span id="voice-status-text" class="text-xs font-bold text-pine">Appuyez sur le micro pour parler…</span>
+            </div>
+
+            <div class="flex items-center gap-2 mb-3">
+                <button id="voice-mic-btn" type="button" onclick="toggleVoiceCapture()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition">
+                    🎤 Lancer l'écoute
+                </button>
+                <button type="button" onclick="parseVoiceTranscript()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold py-2.5 px-3 rounded-xl">
+                    ✨ Analyser
+                </button>
+            </div>
+
+            <label class="text-[10px] font-bold uppercase text-stone-500 block mb-1">Phrase détectée (modifiable)</label>
+            <textarea id="voice-transcript" rows="2" placeholder="Votre phrase apparaîtra ici…" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs mb-3 focus:outline-none focus:ring-2 focus:ring-pine/30"></textarea>
+
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-2 mb-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold text-stone-500 block mb-0.5">Qui ?</label>
+                        <select id="voice-owner" class="w-full border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-white font-semibold">
+                            <option value="parent">🎄 Parent</option>
+                            <option value="assiya">🧋 Assiya</option>
+                            <option value="shams">🎮 Shams</option>
+                            <option value="miya">🍄 Miya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-stone-500 block mb-0.5">Échéance</label>
+                        <input id="voice-due" type="text" value="À planifier" class="w-full border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-stone-500 block mb-0.5">Pièce / Mission (existante ou nouvelle)</label>
+                    <input id="voice-task-title" type="text" placeholder="Ex : Salon, Courses & Cadeaux…" class="w-full border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-semibold">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-stone-500 block mb-0.5">Sous-tâche / Consigne unique</label>
+                    <input id="voice-subtask-text" type="text" placeholder="Ex : Passer l'aspirateur" class="w-full border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="closeVoiceModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="saveVoiceTask()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">✅ Ajouter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Modifier une micro-étape (Admin) -->
+    <div id="edit-subtask-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl">
+            <h3 class="text-base font-bold text-pine mb-1">✎ Modifier l'étape</h3>
+            <p id="edit-subtask-label" class="text-xs text-stone-500 mb-3"></p>
+            <input id="edit-subtask-text" type="text" placeholder="Nouveau texte de l'étape" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-pine/30">
+            <div class="flex items-center gap-2 mb-3">
+                <input id="edit-subtask-min" type="number" min="1" max="180" placeholder="Min (optionnel)" class="w-28 border border-stone-300 rounded-xl px-3 py-1.5 text-xs">
+                <span class="text-[11px] text-stone-500">minutes (chrono)</span>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeEditSubtaskModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="saveEditSubtask()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Corbeille des étapes (Admin) -->
+    <div id="trash-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-bold text-pine">🗑️ Corbeille des étapes</h3>
+                <button onclick="closeTrashModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-stone-500 mb-3">Restaurez une étape supprimée par erreur ou videz la corbeille.</p>
+            <div id="trash-list" class="space-y-2 overflow-y-auto flex-1 text-sm mb-3"></div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+                <button onclick="emptyTrash()" class="px-2.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl">Vider la corbeille</button>
+                <button onclick="closeTrashModal()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Ajouter / Éditer un Rendez-vous (Admin) -->
+    <div id="edit-agenda-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+            <h3 id="edit-agenda-modal-title" class="text-base font-bold text-pine mb-2">📅 Rendez-vous</h3>
+            <div class="space-y-2 mb-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="agenda-edit-day" type="text" placeholder="Jour (ex : Lun. 21 déc.)" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs">
+                    <input id="agenda-edit-time" type="text" placeholder="Heure (ex : 14h30)" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs">
+                </div>
+                <input id="agenda-edit-title" type="text" placeholder="Titre du rendez-vous" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                <input id="agenda-edit-place" type="text" placeholder="Lieu" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <button id="agenda-delete-btn" type="button" onclick="deleteEditingAgenda()" class="px-2.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl hidden">🗑️ Supprimer</button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="closeEditAgendaModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                    <button onclick="saveEditAgenda()" class="px-3 py-1.5 text-xs font-semibold text-white bg-pine rounded-xl">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification toast -->
+    <div id="toast" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-[100] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <script>
+        const STORAGE_KEY = 'atelier_des_fetes_v37_vocal';
+
+        const profiles = [
+            { id: 'parent', name: 'Parent', emoji: '🎄', badge: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+            { id: 'assiya', name: 'Assiya', emoji: '🧋', badge: 'bg-amber-50 text-amber-900 border-amber-200' },
+            { id: 'shams', name: 'Shams', emoji: '🎮', badge: 'bg-sky-50 text-sky-900 border-sky-200' },
+            { id: 'miya', name: 'Miya', emoji: '🍄', badge: 'bg-rose-50 text-rose-900 border-rose-200' }
+        ];
+
+        const agendaItems = [
+            { day: 'Dim. 20 déc.', time: 'Soir', title: 'Feu d\'artifice à Brive', place: 'Brive-la-Gaillarde' },
+            { day: 'Lun. 21 déc.', time: '14h30 – 19h00', title: 'Anniversaire de Shams (bowling de 15h00 à 17h00)', place: 'Bowling & Maison' },
+            { day: 'Lun. 21 → Mar. 22 déc.', time: 'Nuit', title: '3 enfants dorment à la maison', place: 'Maison' },
+            { day: 'Mar. 22 déc.', time: '09h00', title: 'Rendez-vous médecin (Parent)', place: 'Cabinet médical' },
+            { day: 'Mar. 22 déc.', time: '12h30', title: 'Aller chercher Maman, Alain et Taos (à confirmer)', place: 'Gare / Trajet' },
+            { day: 'Mar. 22 déc.', time: '14h45', title: 'Rendez-vous kiné (Assiya)', place: 'Cabinet kiné' },
+            { day: 'Jeu. 24 déc.', time: '20h30', title: 'Aller chercher Saïd & Grand Repas de Noël', place: 'Maison' }
+        ];
+
+        const defaultState = {
+            tasks: [
+                // ================= PARENT (🎄) =================
+                {
+                    id: 'p-salon', owner: 'parent', priority: 1, due: 'Avant lundi midi',
+                    title: 'Salon', done: false,
+                    subtasks: [
+                        { id: 'p-sal-1', text: 'Désencombrer les surfaces', done: false },
+                        { id: 'p-sal-2', text: 'Ranger la table basse', done: false },
+                        { id: 'p-sal-3', text: 'Faire les poussières', done: false },
+                        { id: 'p-sal-4', text: 'Passer l\'aspirateur', done: false },
+                        { id: 'p-sal-5', text: 'Installer les guirlandes et la déco de Noël', done: false }
+                    ]
+                },
+                {
+                    id: 'p-bureau', owner: 'parent', priority: 2, due: 'Mer. 23 déc.',
+                    title: 'Bureau', done: false,
+                    subtasks: [
+                        { id: 'p-bur-1', text: 'Trier et ranger le bureau', done: false },
+                        { id: 'p-bur-2', text: 'Faire les poussières', done: false },
+                        { id: 'p-bur-3', text: 'Passer l\'aspirateur', done: false }
+                    ]
+                },
+                {
+                    id: 'p-entree-rdc', owner: 'parent', priority: 1, due: 'Avant lundi midi',
+                    title: 'Entrée RDC (bas)', done: false,
+                    subtasks: [
+                        { id: 'p-er-1', text: 'Ranger les chaussures', done: false },
+                        { id: 'p-er-2', text: 'Faire les poussières', done: false },
+                        { id: 'p-er-3', text: 'Passer l\'aspirateur', done: false }
+                    ]
+                },
+                {
+                    id: 'p-courses-cadeaux', owner: 'parent', priority: 1, due: 'Mer. 23 déc.',
+                    title: 'Courses & Cadeaux', done: false,
+                    subtasks: [
+                        { id: 'p-cc-1', text: 'Faire la liste des courses', done: false },
+                        { id: 'p-cc-2', text: 'Faire les courses des fêtes', done: false },
+                        { id: 'p-cc-3', text: 'Acheter les cadeaux', done: false },
+                        { id: 'p-cc-4', text: 'Emballer les cadeaux', done: false }
+                    ]
+                },
+                {
+                    id: 'a-jeux', owner: 'assiya', priority: 1, due: 'Avant lundi midi',
+                    title: 'Salle de jeux', done: false,
+                    subtasks: [
+                        { id: 'a-jx-1', text: 'Ranger les jeux', done: false, min: 10 },
+                        { id: 'a-jx-2', text: 'Faire les poussières', done: false, min: 10 },
+                        { id: 'a-jx-3', text: 'Passer l\'aspirateur', done: false, min: 10 }
+                    ]
+                },
+                {
+                    id: 'a-ch-nanou', owner: 'assiya', priority: 1, due: 'Avant mar. midi',
+                    title: 'Chambre Nanou', done: false,
+                    subtasks: [
+                        { id: 'a-cn-1', text: 'Faire le lit', done: false, min: 5 },
+                        { id: 'a-cn-2', text: 'Faire les poussières', done: false, min: 5 },
+                        { id: 'a-cn-3', text: 'Passer l\'aspirateur', done: false, min: 10 }
+                    ]
+                },
+                {
+                    id: 'a-bois', owner: 'assiya', priority: 2, due: 'Jeu. 24 déc.',
+                    title: 'Bois', done: false,
+                    subtasks: [
+                        { id: 'a-bois-1', text: 'Rentrer du bois', done: false, min: 10 },
+                        { id: 'a-bois-2', text: 'Ranger le bois près du poêle', done: false, min: 5 },
+                        { id: 'a-bois-3', text: 'Balayer les miettes de bois', done: false, min: 5 }
+                    ]
+                },
+                {
+                    id: 'a-repas', owner: 'assiya', priority: 2, due: 'Jeu. 24 déc.',
+                    title: 'Préparer les repas', done: false,
+                    subtasks: [
+                        { id: 'a-rep-1', text: 'Vérifier le menu du repas', done: false, min: 5 },
+                        { id: 'a-rep-2', text: 'Sortir les ingrédients', done: false, min: 5 },
+                        { id: 'a-rep-3', text: 'Préparer la découpe et la cuisson', done: false, min: 15 },
+                        { id: 'a-rep-4', text: 'Mettre la table', done: false, min: 5 },
+                        { id: 'a-rep-5', text: 'Débarrasser la table', done: false, min: 5 },
+                        { id: 'a-rep-6', text: 'Vider le lave-vaisselle', done: false, min: 10 }
+                    ]
+                },
+
+                // ================= SHAMS (🎮) =================
+                {
+                    id: 's-chambre', owner: 'shams', priority: 1, due: 'Avant lundi midi',
+                    title: 'Chambre Shams', done: false,
+                    subtasks: [
+                        { id: 's-ch-1', text: 'Ranger les affaires', done: false },
+                        { id: 's-ch-2', text: 'Faire le lit', done: false },
+                        { id: 's-ch-3', text: 'Faire les poussières', done: false },
+                        { id: 's-ch-4', text: 'Passer l\'aspirateur', done: false }
+                    ]
+                },
+                {
+                    id: 's-jeux', owner: 'shams', priority: 1, due: 'Avant lundi midi',
+                    title: 'Salle de jeux', done: false,
+                    subtasks: [
+                        { id: 's-jx-1', text: 'Ranger les jeux', done: false },
+                        { id: 's-jx-2', text: 'Faire les poussières', done: false },
+                        { id: 's-jx-3', text: 'Passer l\'aspirateur', done: false }
+                    ]
+                },
+                {
+                    id: 's-ch-taos', owner: 'shams', priority: 1, due: 'Avant lundi midi',
+                    title: 'Chambre Taos & Salle de bain', done: false,
+                    subtasks: [
+                        { id: 's-ct-1', text: 'Faire le lit', done: false },
+                        { id: 's-ct-2', text: 'Ranger les affaires', done: false },
+                        { id: 's-ct-3', text: 'Faire les poussières', done: false },
+                        { id: 's-ct-4', text: 'Nettoyer le lavabo', done: false },
+                        { id: 's-ct-5', text: 'Nettoyer le miroir', done: false },
+                        { id: 's-ct-6', text: 'Passer l\'aspirateur', done: false },
+                        { id: 's-ct-7', text: 'Laver le sol', done: false }
+                    ]
+                },
+                {
+                    id: 's-wc', owner: 'shams', priority: 1, due: 'Avant lundi midi',
+                    title: 'Toilettes bas', done: false,
+                    subtasks: [
+                        { id: 's-wc-1', text: 'Nettoyer la cuvette', done: false },
+                        { id: 's-wc-2', text: 'Nettoyer l\'abattant et le bouton', done: false },
+                        { id: 's-wc-3', text: 'Vérifier le papier toilette', done: false },
+                        { id: 's-wc-4', text: 'Faire les poussières', done: false },
+                        { id: 's-wc-5', text: 'Passer l\'aspirateur', done: false },
+                        { id: 's-wc-6', text: 'Laver le sol', done: false }
+                    ]
+                },
+                {
+                    id: 's-cuisine-bas', owner: 'shams', priority: 1, due: 'Avant lundi midi',
+                    title: 'Cuisine bas', done: false,
+                    subtasks: [
+                        { id: 's-cb-1', text: 'Vider et ranger', done: false },
+                        { id: 's-cb-2', text: 'Nettoyer les plans de travail', done: false },
+                        { id: 's-cb-3', text: 'Faire les poussières', done: false },
+                        { id: 's-cb-4', text: 'Passer l\'aspirateur', done: false },
+                        { id: 's-cb-5', text: 'Laver le sol', done: false }
+                    ]
+                },
+                {
+                    id: 's-salon', owner: 'shams', priority: 1, due: 'Avant lundi midi',
+                    title: 'Salon', done: false,
+                    subtasks: [
+                        { id: 's-sal-1', text: 'Ranger la table basse', done: false },
+                        { id: 's-sal-2', text: 'Faire les poussières', done: false },
+                        { id: 's-sal-3', text: 'Passer l\'aspirateur', done: false }
+                    ]
+                },
+                {
+                    id: 's-bois', owner: 'shams', priority: 2, due: 'Jeu. 24 déc.',
+                    title: 'Bois', done: false,
+                    subtasks: [
+                        { id: 's-bois-1', text: 'Rentrer du bois', done: false },
+                        { id: 's-bois-2', text: 'Ranger le bois près du poêle', done: false },
+                        { id: 's-bois-3', text: 'Balayer les miettes de bois', done: false }
+                    ]
+                },
+                {
+                    id: 'm-salon', owner: 'miya', priority: 1, due: 'Avant lundi midi',
+                    title: 'Salon', done: false,
+                    subtasks: [
+                        { id: 'm-sal-1', text: 'Désencombrer les surfaces', done: false },
+                        { id: 'm-sal-2', text: 'Faire les poussières', done: false },
+                        { id: 'm-sal-3', text: 'Passer l\'aspirateur', done: false }
+                    ]
+                },
+                {
+                    id: 'm-esc-bas', owner: 'miya', priority: 1, due: 'Avant lundi midi',
+                    title: 'Escalier bas', done: false,
+                    subtasks: [
+                        { id: 'm-esc-1', text: 'Ramasser ce qui traîne', done: false },
+                        { id: 'm-esc-2', text: 'Faire les poussières', done: false },
+                        { id: 'm-esc-3', text: 'Passer l\'aspirateur sur les marches', done: false }
+                    ]
+                },
+                {
+                    id: 'm-bois', owner: 'miya', priority: 2, due: 'Jeu. 24 déc.',
+                    title: 'Bois', done: false,
+                    subtasks: [
+                        { id: 'm-bois-1', text: 'Rentrer du bois', done: false },
+                        { id: 'm-bois-2', text: 'Ranger le bois près du poêle', done: false },
+                        { id: 'm-bois-3', text: 'Balayer les miettes de bois', done: false }
+                    ]
+                },
+                {
+                    id: 'm-repas', owner: 'miya', priority: 2, due: 'Jeu. 24 déc.',
+                    title: 'Préparer les repas', done: false,
+                    subtasks: [
+                        { id: 'm-rep-1', text: 'Vérifier le menu du repas', done: false },
+                        { id: 'm-rep-2', text: 'Sortir les ingrédients', done: false },
+                        { id: 'm-rep-3', text: 'Préparer la découpe et la cuisson', done: false },
+                        { id: 'm-rep-4', text: 'Mettre la table', done: false },
+                        { id: 'm-rep-5', text: 'Débarrasser la table', done: false },
+                        { id: 'm-rep-6', text: 'Vider le lave-vaisselle', done: false }
+                    ]
+                }
+            ],
+            expressChecklist: [
+                { id: 'e1', text: 'Draps propres prêts', done: false },
+                { id: 'e2', text: 'Serviettes posées', done: false },
+                { id: 'e3', text: 'Papier toilette OK', done: false },
+                { id: 'e4', text: 'Poubelles sorties', done: false },
+                { id: 'e5', text: 'Salon dégagé', done: false }
+            ],
+            notes: 'Penser à prendre des piles pour les guirlandes et vérifier le bois avec Taos.',
+            requests: [],
+            liveAlerts: [],
+            trash: []
+        };
+
+        // Initialisation du store multi-événements (sauvegarde locale)
+        function createDefaultEvent() {
+            return {
+                id: 'noel-2026',
+                name: 'Noël 2026',
+                emoji: '🎄',
+                countdown: 'Noël dans J-6',
+                tasks: JSON.parse(JSON.stringify(defaultState.tasks)),
+                expressChecklist: JSON.parse(JSON.stringify(defaultState.expressChecklist)),
+                notes: defaultState.notes,
+                agenda: JSON.parse(JSON.stringify(agendaItems)),
+                requests: [],
+                liveAlerts: []
+            };
+        }
+
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Impossible de lire le stockage local :', e);
+            }
+            return {
+                activeEventId: 'noel-2026',
+                events: [createDefaultEvent()]
+            };
+        }
+
+        let store = loadStore();
+        let state = store.events.find(e => e.id === store.activeEventId) || store.events[0];
+        let activeProfile = 'parent';
+        let activeTab = 'tasks';
+        let expandedTasks = new Set();
+
+        function toggleTaskExpand(taskId) {
+            if (expandedTasks.has(taskId)) {
+                expandedTasks.delete(taskId);
+            } else {
+                expandedTasks.add(taskId);
+            }
+            render();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            } catch (e) {
+                console.warn('Impossible d\'enregistrer dans le stockage local :', e);
+            }
+        }
+
+        function switchEvent(eventId) {
+            const found = store.events.find(e => e.id === eventId);
+            if (!found) return;
+            store.activeEventId = eventId;
+            state = found;
+            saveState();
+            render();
+        }
+
+        function setProfile(profileId) {
+            activeProfile = profileId;
+            render();
+        }
+
+        function openNewEventModal() {
+            document.getElementById('new-event-name').value = '';
+            document.getElementById('new-event-countdown').value = '';
+            document.getElementById('new-event-duplicate').checked = true;
+            const modal = document.getElementById('new-event-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeNewEventModal() {
+            const modal = document.getElementById('new-event-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function createEvent() {
+            const name = document.getElementById('new-event-name').value.trim();
+            if (!name) {
+                showToast('Donnez un nom à l\'événement.');
+                return;
+            }
+            const emoji = document.getElementById('new-event-emoji').value;
+            const countdown = document.getElementById('new-event-countdown').value.trim() || name;
+            const dup = document.getElementById('new-event-duplicate').checked;
+            const newId = 'ev-' + Date.now();
+            const clonedTasks = dup
+                ? state.tasks.map(t => ({
+                    ...JSON.parse(JSON.stringify(t)),
+                    id: 't-' + Math.random().toString(36).slice(2, 8),
+                    done: false,
+                    helpers: [],
+                    subtasks: t.subtasks.map(s => ({ ...s, id: 's-' + Math.random().toString(36).slice(2, 8), done: false }))
+                }))
+                : [];
+            const clonedExpress = dup
+                ? state.expressChecklist.map(e => ({ ...e, done: false }))
+                : [{ id: 'e1', text: 'Première vérification', done: false }];
+            const newEvent = {
+                id: newId,
+                name,
+                emoji,
+                countdown,
+                tasks: clonedTasks,
+                expressChecklist: clonedExpress,
+                notes: '',
+                agenda: [],
+                requests: [],
+                liveAlerts: []
+            };
+            store.events.push(newEvent);
+            store.activeEventId = newId;
+            state = newEvent;
+            saveState();
+            closeNewEventModal();
+            showToast(`${emoji} Événement « ${name} » créé !`);
+            render();
+        }
+
+        // CRUD Tâches (Admin)
+        let editingTaskModalId = null;
+        function openEditTaskModal(taskId) {
+            editingTaskModalId = taskId || null;
+            const isNew = !taskId;
+            document.getElementById('edit-task-modal-title').textContent = isNew ? '➕ Nouvelle mission' : '✎ Modifier la mission';
+            document.getElementById('task-delete-btn').classList.toggle('hidden', isNew);
+            if (isNew) {
+                document.getElementById('task-edit-title').value = '';
+                document.getElementById('task-edit-owner').value = 'parent';
+                document.getElementById('task-edit-priority').value = '1';
+                document.getElementById('task-edit-due').value = 'À planifier';
+            } else {
+                const task = state.tasks.find(t => t.id === taskId);
+                if (!task) return;
+                document.getElementById('task-edit-title').value = task.title;
+                document.getElementById('task-edit-owner').value = task.owner;
+                document.getElementById('task-edit-priority').value = String(task.priority || 1);
+                document.getElementById('task-edit-due').value = task.due || '';
+            }
+            const modal = document.getElementById('edit-task-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeEditTaskModal() {
+            const modal = document.getElementById('edit-task-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingTaskModalId = null;
+        }
+        function saveEditTask() {
+            const title = document.getElementById('task-edit-title').value.trim();
+            const owner = document.getElementById('task-edit-owner').value;
+            const priority = parseInt(document.getElementById('task-edit-priority').value, 10) || 1;
+            const due = document.getElementById('task-edit-due').value.trim() || 'À planifier';
+            if (!title) {
+                showToast('Entrez un titre pour la mission.');
+                return;
+            }
+            if (editingTaskModalId) {
+                const task = state.tasks.find(t => t.id === editingTaskModalId);
+                if (task) {
+                    task.title = title;
+                    task.owner = owner;
+                    task.priority = priority;
+                    task.due = due;
+                }
+                showToast('Mission mise à jour !');
+            } else {
+                state.tasks.push({
+                    id: 't-' + Date.now(),
+                    owner,
+                    priority,
+                    due,
+                    title,
+                    done: false,
+                    subtasks: []
+                });
+                showToast('Nouvelle mission ajoutée !');
+            }
+            saveState();
+            closeEditTaskModal();
+            render();
+        }
+        function deleteEditingTask() {
+            if (!editingTaskModalId) return;
+            state.tasks = state.tasks.filter(t => t.id !== editingTaskModalId);
+            saveState();
+            closeEditTaskModal();
+            showToast('Mission supprimée.');
+            render();
+        }
+
+        // CRUD Micro-étapes (Admin)
+        let addingSubtaskTaskId = null;
+        function openAddSubtaskModal(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            addingSubtaskTaskId = taskId;
+            document.getElementById('add-subtask-label').textContent = task.title;
+            document.getElementById('add-subtask-text').value = '';
+            document.getElementById('add-subtask-min').value = '';
+            const modal = document.getElementById('add-subtask-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Dictée vocale (Web Speech API fr-FR)
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        let voiceRecognition = null;
+        let isVoiceListening = false;
+
+        function openVoiceModal() {
+            document.getElementById('voice-transcript').value = '';
+            document.getElementById('voice-owner').value = activeProfile;
+            document.getElementById('voice-task-title').value = '';
+            document.getElementById('voice-subtask-text').value = '';
+            document.getElementById('voice-due').value = 'À planifier';
+            if (!SpeechRecognitionAPI) {
+                document.getElementById('voice-status-text').textContent = 'Micro non supporté sur ce navigateur. Saisissez le texte manuellement.';
+                document.getElementById('voice-pulse-dot').className = 'w-3 h-3 rounded-full bg-amber-500 shrink-0';
+            } else {
+                document.getElementById('voice-status-text').textContent = 'Appuyez sur le micro pour parler…';
+                document.getElementById('voice-pulse-dot').className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+            }
+            const modal = document.getElementById('voice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVoiceModal() {
+            stopVoiceCapture();
+            const modal = document.getElementById('voice-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function stopVoiceCapture() {
+            if (voiceRecognition && isVoiceListening) {
+                try { voiceRecognition.stop(); } catch (e) {}
+            }
+            isVoiceListening = false;
+            const btn = document.getElementById('voice-mic-btn');
+            if (btn) btn.textContent = '🎤 Lancer l\'écoute';
+        }
+
+        function toggleVoiceCapture() {
+            if (!SpeechRecognitionAPI) {
+                showToast('Votre navigateur ne supporte pas la dictée vocale. Utilisez la saisie manuelle.');
+                return;
+            }
+            if (isVoiceListening) {
+                stopVoiceCapture();
+                return;
+            }
+            try {
+                voiceRecognition = new SpeechRecognitionAPI();
+                voiceRecognition.lang = 'fr-FR';
+                voiceRecognition.interimResults = true;
+                voiceRecognition.maxAlternatives = 1;
+
+                voiceRecognition.onstart = () => {
+                    isVoiceListening = true;
+                    document.getElementById('voice-status-text').textContent = 'Écoute en cours… Parlez maintenant';
+                    document.getElementById('voice-pulse-dot').className = 'w-3 h-3 rounded-full bg-rose-500 animate-pulse shrink-0';
+                    document.getElementById('voice-mic-btn').textContent = '⏹ Arrêter';
+                };
+
+                voiceRecognition.onresult = (event) => {
+                    let text = '';
+                    for (let i = 0; i < event.results.length; i++) {
+                        text += event.results[i][0].transcript;
+                    }
+                    document.getElementById('voice-transcript').value = text.trim();
+                    parseVoiceTranscript();
+                };
+
+                voiceRecognition.onerror = () => {
+                    document.getElementById('voice-status-text').textContent = 'Micro refusé ou indisponible. Vous pouvez saisir votre phrase manuellement.';
+                    document.getElementById('voice-pulse-dot').className = 'w-3 h-3 rounded-full bg-amber-500 shrink-0';
+                    stopVoiceCapture();
+                };
+
+                voiceRecognition.onend = () => {
+                    isVoiceListening = false;
+                    document.getElementById('voice-mic-btn').textContent = '🎤 Lancer l\'écoute';
+                    if (document.getElementById('voice-transcript').value.trim()) {
+                        document.getElementById('voice-status-text').textContent = '✅ Phrase comprise ! Vérifiez et ajoutez.';
+                        document.getElementById('voice-pulse-dot').className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+                    }
+                };
+
+                voiceRecognition.start();
+            } catch (e) {
+                showToast('Impossible de démarrer le micro.');
+            }
+        }
+
+        function parseVoiceTranscript() {
+            const raw = (document.getElementById('voice-transcript').value || '').trim();
+            if (!raw) return;
+            let working = raw;
+            const lower = raw.toLowerCase();
+
+            // Détection du membre
+            let detectedOwner = document.getElementById('voice-owner').value;
+            if (/\bassiya\b|\bassia\b/.test(lower)) { detectedOwner = 'assiya'; working = working.replace(/\b(pour\s+)?assiy?a\b/gi, ''); }
+            else if (/\bshams\b/.test(lower)) { detectedOwner = 'shams'; working = working.replace(/\b(pour\s+)?shams\b/gi, ''); }
+            else if (/\bmiya\b|\bmia\b/.test(lower)) { detectedOwner = 'miya'; working = working.replace(/\b(pour\s+)?miy?a\b/gi, ''); }
+            else if (/\bparent\b|\bmoi\b/.test(lower)) { detectedOwner = 'parent'; working = working.replace(/\b(pour\s+)?(parent|moi)\b/gi, ''); }
+            document.getElementById('voice-owner').value = detectedOwner;
+
+            // Détection d'une pièce/mission existante
+            let matchedTitle = '';
+            const normRaw = normalizeTaskPlace(working);
+            for (const t of state.tasks) {
+                const nt = normalizeTaskPlace(t.title);
+                if (nt && normRaw.includes(nt)) {
+                    matchedTitle = t.title;
+                    break;
+                }
+            }
+            if (matchedTitle) {
+                document.getElementById('voice-task-title').value = matchedTitle;
+                working = working.replace(new RegExp(matchedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '');
+            } else if (!document.getElementById('voice-task-title').value.trim()) {
+                document.getElementById('voice-task-title').value = 'Nouvelle mission';
+            }
+
+            // Nettoyage de la consigne restante
+            working = working
+                .replace(/\b(ajouter|ajoute|mets|mettre|dans|à|a|pour|la|le)\b/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (working) {
+                document.getElementById('voice-subtask-text').value = working.charAt(0).toUpperCase() + working.slice(1);
+            }
+        }
+
+        function saveVoiceTask() {
+            const owner = document.getElementById('voice-owner').value;
+            const title = document.getElementById('voice-task-title').value.trim() || 'Nouvelle mission';
+            const subText = document.getElementById('voice-subtask-text').value.trim();
+            const due = document.getElementById('voice-due').value.trim() || 'À planifier';
+            if (!subText && !title) {
+                showToast('Dictez ou saisissez une consigne.');
+                return;
+            }
+            let existing = state.tasks.find(t => t.owner === owner && normalizeTaskPlace(t.title) === normalizeTaskPlace(title));
+            if (existing) {
+                if (subText) {
+                    existing.subtasks.push({ id: 's-' + Date.now(), text: subText, done: false });
+                    existing.done = false;
+                }
+                expandedTasks.add(existing.id);
+                showToast(`🎤 Ajouté à « ${existing.title} » !`);
+            } else {
+                const newTask = {
+                    id: 't-' + Date.now(),
+                    owner,
+                    priority: 1,
+                    due,
+                    title,
+                    done: false,
+                    subtasks: subText ? [{ id: 's-' + Date.now(), text: subText, done: false }] : []
+                };
+                state.tasks.push(newTask);
+                expandedTasks.add(newTask.id);
+                showToast(`🎤 Nouvelle mission « ${title} » créée !`);
+            }
+            saveState();
+            closeVoiceModal();
+            render();
+        }
+
+        function dictateIntoSubtaskInput() {
+            if (!SpeechRecognitionAPI) {
+                showToast('Votre navigateur ne supporte pas la dictée vocale.');
+                return;
+            }
+            try {
+                const rec = new SpeechRecognitionAPI();
+                rec.lang = 'fr-FR';
+                rec.interimResults = false;
+                rec.onstart = () => showToast('🎤 Parlez maintenant…');
+                rec.onresult = (e) => {
+                    const txt = e.results[0][0].transcript;
+                    document.getElementById('add-subtask-text').value = txt.charAt(0).toUpperCase() + txt.slice(1);
+                };
+                rec.onerror = () => showToast('Micro refusé ou indisponible.');
+                rec.start();
+            } catch (err) {
+                showToast('Impossible d\'accéder au micro.');
+            }
+        }
+        function closeAddSubtaskModal() {
+            const modal = document.getElementById('add-subtask-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            addingSubtaskTaskId = null;
+        }
+        function saveNewSubtask() {
+            const text = document.getElementById('add-subtask-text').value.trim();
+            const minVal = parseInt(document.getElementById('add-subtask-min').value, 10);
+            if (!text) return;
+            const task = state.tasks.find(t => t.id === addingSubtaskTaskId);
+            if (!task) return;
+            const newSub = { id: 's-' + Date.now(), text, done: false };
+            if (minVal && minVal > 0) newSub.min = minVal;
+            task.subtasks.push(newSub);
+            task.done = false;
+            saveState();
+            closeAddSubtaskModal();
+            showToast('Étape ajoutée !');
+            render();
+        }
+
+        let editingSubtaskTaskId = null;
+        let editingSubtaskId = null;
+        function openEditSubtaskModal(taskId, subId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === subId);
+            if (!sub) return;
+            editingSubtaskTaskId = taskId;
+            editingSubtaskId = subId;
+            document.getElementById('edit-subtask-label').textContent = task.title;
+            document.getElementById('edit-subtask-text').value = sub.text || '';
+            document.getElementById('edit-subtask-min').value = sub.min || '';
+            const modal = document.getElementById('edit-subtask-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeEditSubtaskModal() {
+            const modal = document.getElementById('edit-subtask-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingSubtaskTaskId = null;
+            editingSubtaskId = null;
+        }
+        function saveEditSubtask() {
+            const text = document.getElementById('edit-subtask-text').value.trim();
+            const minVal = parseInt(document.getElementById('edit-subtask-min').value, 10);
+            if (!text) {
+                showToast('Entrez un texte pour l\'étape.');
+                return;
+            }
+            const task = state.tasks.find(t => t.id === editingSubtaskTaskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === editingSubtaskId);
+            if (!sub) return;
+            sub.text = text;
+            if (minVal && minVal > 0) {
+                sub.min = minVal;
+            } else {
+                delete sub.min;
+            }
+            saveState();
+            closeEditSubtaskModal();
+            showToast('✎ Étape modifiée !');
+            render();
+        }
+
+        function deleteSubtask(taskId, subId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === subId);
+            if (!sub) return;
+            if (!Array.isArray(state.trash)) state.trash = [];
+            state.trash.unshift({
+                trashId: 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                taskId: task.id,
+                taskTitle: task.title,
+                subtask: JSON.parse(JSON.stringify(sub))
+            });
+            task.subtasks = task.subtasks.filter(s => s.id !== subId);
+            if (task.subtasks.length > 0) task.done = task.subtasks.every(s => s.done);
+            saveState();
+            showToast('🗑️ Étape déplacée dans la corbeille.');
+            render();
+        }
+
+        function openTrashModal() {
+            renderTrashList();
+            const modal = document.getElementById('trash-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeTrashModal() {
+            const modal = document.getElementById('trash-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function renderTrashList() {
+            const el = document.getElementById('trash-list');
+            const trash = Array.isArray(state.trash) ? state.trash : [];
+            if (trash.length === 0) {
+                el.innerHTML = `<p class="text-xs text-stone-500 text-center py-6">La corbeille est vide.</p>`;
+                return;
+            }
+            el.innerHTML = trash.map(item => `
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50">
+                    <div class="text-[10px] font-bold text-stone-500 mb-0.5">Mission : ${item.taskTitle}</div>
+                    <div class="text-xs font-semibold text-stone-800 mb-2">${item.subtask.text}${item.subtask.min ? ` (${item.subtask.min} min)` : ''}</div>
+                    <div class="flex items-center justify-end gap-1.5">
+                        <button onclick="deleteTrashItem('${item.trashId}')" class="px-2 py-1 text-[10px] font-bold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">Supprimer</button>
+                        <button onclick="restoreSubtask('${item.trashId}')" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-pine text-white hover:bg-pine/90">↩️ Restaurer</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function restoreSubtask(trashId) {
+            if (!Array.isArray(state.trash)) return;
+            const idx = state.trash.findIndex(item => item.trashId === trashId);
+            if (idx === -1) return;
+            const item = state.trash[idx];
+            const task = state.tasks.find(t => t.id === item.taskId);
+            if (!task) {
+                showToast('La mission d\'origine n\'existe plus.');
+                return;
+            }
+            task.subtasks.push(item.subtask);
+            task.done = task.subtasks.every(s => s.done);
+            state.trash.splice(idx, 1);
+            saveState();
+            renderTrashList();
+            showToast('↩️ Étape restaurée !');
+            render();
+        }
+        function deleteTrashItem(trashId) {
+            if (!Array.isArray(state.trash)) return;
+            state.trash = state.trash.filter(item => item.trashId !== trashId);
+            saveState();
+            renderTrashList();
+            render();
+        }
+        function emptyTrash() {
+            state.trash = [];
+            saveState();
+            renderTrashList();
+            showToast('Corbeille vidée.');
+            render();
+        }
+
+        // CRUD Rendez-vous (Admin)
+        let editingAgendaIndex = null;
+        function openEditAgendaModal(idx) {
+            editingAgendaIndex = (idx === undefined || idx === null) ? null : idx;
+            const isNew = editingAgendaIndex === null;
+            document.getElementById('edit-agenda-modal-title').textContent = isNew ? '➕ Ajouter un rendez-vous' : '✎ Modifier le rendez-vous';
+            document.getElementById('agenda-delete-btn').classList.toggle('hidden', isNew);
+            if (isNew) {
+                document.getElementById('agenda-edit-day').value = '';
+                document.getElementById('agenda-edit-time').value = '';
+                document.getElementById('agenda-edit-title').value = '';
+                document.getElementById('agenda-edit-place').value = '';
+            } else {
+                const ev = state.agenda[editingAgendaIndex];
+                if (!ev) return;
+                document.getElementById('agenda-edit-day').value = ev.day || '';
+                document.getElementById('agenda-edit-time').value = ev.time || '';
+                document.getElementById('agenda-edit-title').value = ev.title || '';
+                document.getElementById('agenda-edit-place').value = ev.place || '';
+            }
+            const modal = document.getElementById('edit-agenda-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeEditAgendaModal() {
+            const modal = document.getElementById('edit-agenda-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingAgendaIndex = null;
+        }
+        function saveEditAgenda() {
+            const day = document.getElementById('agenda-edit-day').value.trim() || 'À définir';
+            const time = document.getElementById('agenda-edit-time').value.trim() || '';
+            const title = document.getElementById('agenda-edit-title').value.trim();
+            const place = document.getElementById('agenda-edit-place').value.trim() || 'Maison';
+            if (!title) {
+                showToast('Entrez un titre pour le rendez-vous.');
+                return;
+            }
+            if (!Array.isArray(state.agenda)) state.agenda = [];
+            if (editingAgendaIndex !== null) {
+                state.agenda[editingAgendaIndex] = { day, time, title, place };
+                showToast('Rendez-vous mis à jour !');
+            } else {
+                state.agenda.push({ day, time, title, place });
+                showToast('Rendez-vous ajouté !');
+            }
+            saveState();
+            closeEditAgendaModal();
+            render();
+        }
+        function deleteEditingAgenda() {
+            if (editingAgendaIndex === null) return;
+            state.agenda.splice(editingAgendaIndex, 1);
+            saveState();
+            closeEditAgendaModal();
+            showToast('Rendez-vous supprimé.');
+            render();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        function launchConfetti() {
+            const colors = ['#c89b3c', '#1e3a2f', '#e11d48', '#f59e0b', '#10b981'];
+            for (let i = 0; i < 24; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = (Math.random() * 100) + 'vw';
+                c.style.top = '18vh';
+                c.style.backgroundColor = colors[i % colors.length];
+                c.style.animationDelay = (Math.random() * 0.25) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 1500);
+            }
+        }
+
+        // Chrono
+        let timerInterval = null;
+        let timerSecondsLeft = 0;
+        let timerTotalSeconds = 0;
+        let timerLabel = '';
+        let timerPaused = false;
+
+        // Édition de durée (Assiya)
+        let editingTaskId = null;
+        let editingSubId = null;
+
+        function openEditTimeModal(taskId, subId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === subId);
+            if (!sub) return;
+            editingTaskId = taskId;
+            editingSubId = subId;
+            document.getElementById('edit-time-label').textContent = sub.text;
+            document.getElementById('edit-time-input').value = sub.min || 10;
+            const modal = document.getElementById('edit-time-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function setQuickTime(val) {
+            document.getElementById('edit-time-input').value = val;
+        }
+
+        function closeEditTimeModal() {
+            const modal = document.getElementById('edit-time-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingTaskId = null;
+            editingSubId = null;
+        }
+
+        function saveEditTime() {
+            const val = parseInt(document.getElementById('edit-time-input').value, 10);
+            if (!val || val < 1 || val > 180) {
+                showToast('Entrez une durée entre 1 et 180 minutes.');
+                return;
+            }
+            const task = state.tasks.find(t => t.id === editingTaskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === editingSubId);
+            if (!sub) return;
+            sub.min = val;
+            saveState();
+            closeEditTimeModal();
+            showToast(`⏱️ Durée mise à jour : ${val} min`);
+            render();
+        }
+
+        // Édition de date / échéance (Admin)
+        let editingDateTaskId = null;
+
+        function openEditDateModal(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            editingDateTaskId = taskId;
+            document.getElementById('edit-date-label').textContent = task.title;
+            document.getElementById('edit-date-input').value = task.due || '';
+            const modal = document.getElementById('edit-date-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function setQuickDate(val) {
+            document.getElementById('edit-date-input').value = val;
+        }
+
+        function closeEditDateModal() {
+            const modal = document.getElementById('edit-date-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingDateTaskId = null;
+        }
+
+        function saveEditDate() {
+            const val = document.getElementById('edit-date-input').value.trim();
+            if (!val) {
+                showToast('Entrez une date ou une échéance.');
+                return;
+            }
+            const task = state.tasks.find(t => t.id === editingDateTaskId);
+            if (!task) return;
+            task.due = val;
+            saveState();
+            closeEditDateModal();
+            showToast(`📅 Date mise à jour : ${val}`);
+            render();
+        }
+
+        function setTab(tab) {
+            activeTab = tab;
+            render();
+        }
+
+        function getPriorityBadge(priority, due) {
+            if (priority === 1) return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">1️⃣ ${due}</span>`;
+            if (priority === 2) return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2️⃣ ${due}</span>`;
+            return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">3️⃣ ${due}</span>`;
+        }
+
+        function normalizeTaskPlace(title) {
+            const cleaned = (title || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\([^)]*\)/g, '')
+                .replace(/\brdc\b/g, 'bas')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return cleaned;
+        }
+
+        function getCoWorkers(task) {
+            const key = normalizeTaskPlace(task.title);
+            const mates = [];
+            const seen = new Set();
+
+            // Détection automatique des autres personnes qui font le même endroit / la même mission
+            state.tasks.forEach(other => {
+                if (other.owner !== task.owner && normalizeTaskPlace(other.title) === key) {
+                    const p = profiles.find(pr => pr.id === other.owner);
+                    if (p && !seen.has(p.name)) {
+                        seen.add(p.name);
+                        mates.push(`${p.emoji} ${p.name}`);
+                    }
+                }
+            });
+
+            // Ajout des volontaires via "Je peux aider 🙋"
+            if (Array.isArray(task.helpers)) {
+                task.helpers.forEach(name => {
+                    if (!seen.has(name)) {
+                        const p = profiles.find(pr => pr.name === name);
+                        seen.add(name);
+                        mates.push(p ? `${p.emoji} ${p.name}` : name);
+                    }
+                });
+            }
+
+            return mates;
+        }
+
+        function getCoWorkersBadge(task) {
+            const mates = getCoWorkers(task);
+            if (mates.length === 0) return '';
+            return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">🤝 Avec : ${mates.join(', ')}</span>`;
+        }
+
+        function toggleSubtask(taskId, subId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === subId);
+            if (!sub) return;
+            sub.done = !sub.done;
+            const allDone = task.subtasks.every(s => s.done);
+            const wasDone = task.done;
+            task.done = allDone;
+            if (allDone && !wasDone) {
+                launchConfetti();
+                showToast('🎉 Bravo ! Pièce terminée à 100 % !');
+            }
+            saveState();
+            render();
+        }
+
+        function toggleExpress(id) {
+            const item = state.expressChecklist.find(i => i.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            saveState();
+            render();
+        }
+
+        function updateNotes(val) {
+            state.notes = val;
+            saveState();
+        }
+
+        function startTimer(minutes, label) {
+            clearInterval(timerInterval);
+            timerTotalSeconds = minutes * 60;
+            timerSecondsLeft = timerTotalSeconds;
+            timerLabel = label;
+            timerPaused = false;
+            renderTimerBar();
+            timerInterval = setInterval(() => {
+                if (!timerPaused && timerSecondsLeft > 0) {
+                    timerSecondsLeft--;
+                    if (timerSecondsLeft === 0) {
+                        clearInterval(timerInterval);
+                        launchConfetti();
+                        showToast('⏰ Temps écoulé ! Bravo pour ton effort !');
+                    }
+                    renderTimerBar();
+                }
+            }, 1000);
+        }
+
+        function togglePauseTimer() {
+            timerPaused = !timerPaused;
+            renderTimerBar();
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timerSecondsLeft = 0;
+            document.getElementById('active-timer-bar').classList.add('hidden');
+        }
+
+        function renderTimerBar() {
+            const bar = document.getElementById('active-timer-bar');
+            if (timerSecondsLeft <= 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            const m = Math.floor(timerSecondsLeft / 60).toString().padStart(2, '0');
+            const s = (timerSecondsLeft % 60).toString().padStart(2, '0');
+            bar.classList.remove('hidden');
+            bar.innerHTML = `
+                <div class="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-sm">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-bold uppercase text-amber-700">⏱️ Chrono en cours</div>
+                        <div class="text-xs font-semibold text-stone-800 truncate">${timerLabel}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-mono text-sm font-extrabold text-pine bg-white px-2 py-0.5 rounded-lg border border-amber-200">${m}:${s}</span>
+                        <button onclick="togglePauseTimer()" class="text-xs font-bold px-2 py-1 rounded-lg bg-amber-200 text-amber-900">${timerPaused ? '▶' : '⏸'}</button>
+                        <button onclick="stopTimer()" class="text-xs font-bold px-2 py-1 rounded-lg bg-stone-200 text-stone-700">✕</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function notifyFinish(taskTitle) {
+            const prof = profiles.find(p => p.id === activeProfile);
+            state.requests.unshift({
+                id: Date.now().toString(),
+                from: prof.name,
+                type: 'finish',
+                text: `J'ai fini : ${taskTitle}`
+            });
+            saveState();
+            showToast('📩 Message envoyé à l\'administrateur !');
+            render();
+        }
+
+        function notifyHelp(taskTitle) {
+            const prof = profiles.find(p => p.id === activeProfile);
+            state.requests.unshift({
+                id: Date.now().toString(),
+                from: prof.name,
+                type: 'help',
+                text: `Besoin d'aide sur : ${taskTitle}`
+            });
+            saveState();
+            showToast('🤝 Demande d\'aide envoyée !');
+            render();
+        }
+
+        function offerHelp(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const prof = profiles.find(p => p.id === activeProfile);
+            const target = profiles.find(p => p.id === task.owner);
+            if (!Array.isArray(task.helpers)) task.helpers = [];
+            if (task.helpers.includes(prof.name)) {
+                showToast('🙋 Tu as déjà proposé ton aide sur cette tâche.');
+                return;
+            }
+            task.helpers.push(prof.name);
+            state.requests.unshift({
+                id: Date.now().toString(),
+                from: prof.name,
+                type: 'offer',
+                text: `Propose son aide à ${target ? target.name : ''} sur : ${task.title}`
+            });
+            saveState();
+            showToast(`🙋 Merci ! Aide proposée pour ${task.title}`);
+            render();
+        }
+
+        function openProposeModal() {
+            document.getElementById('propose-input').value = '';
+            document.getElementById('propose-modal').classList.remove('hidden');
+            document.getElementById('propose-modal').classList.add('flex');
+        }
+        function closeProposeModal() {
+            document.getElementById('propose-modal').classList.add('hidden');
+            document.getElementById('propose-modal').classList.remove('flex');
+        }
+        function submitProposal() {
+            const text = document.getElementById('propose-input').value.trim();
+            if (!text) return;
+            const prof = profiles.find(p => p.id === activeProfile);
+            state.requests.unshift({ id: Date.now().toString(), from: prof.name, type: 'proposal', text });
+            saveState();
+            closeProposeModal();
+            showToast('Proposition envoyée à l\'administrateur !');
+            render();
+        }
+
+        function openRequestsModal() {
+            renderRequestsList();
+            document.getElementById('requests-modal').classList.remove('hidden');
+            document.getElementById('requests-modal').classList.add('flex');
+        }
+        function closeRequestsModal() {
+            document.getElementById('requests-modal').classList.add('hidden');
+            document.getElementById('requests-modal').classList.remove('flex');
+        }
+        function dismissRequest(id) {
+            state.requests = state.requests.filter(r => r.id !== id);
+            saveState();
+            renderRequestsList();
+            render();
+        }
+        function renderRequestsList() {
+            const el = document.getElementById('requests-list');
+            if (state.requests.length === 0) {
+                el.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">Aucune demande en attente.</p>`;
+                return;
+            }
+            el.innerHTML = state.requests.map(r => `
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-pine mb-1">
+                        <span>${r.type === 'help' ? '🤝 Aide demandée' : r.type === 'offer' ? '🙋 Aide proposée' : r.type === 'finish' ? '✅ Terminé' : '➕ Proposition'} — ${r.from}</span>
+                    </div>
+                    <p class="text-xs text-stone-700 mb-2">${r.text}</p>
+                    <div class="flex justify-end gap-1.5">
+                        <button onclick="dismissRequest('${r.id}')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-pine text-white">OK / Traité</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCallModal() {
+            document.querySelectorAll('.call-target').forEach(cb => cb.checked = false);
+            document.getElementById('call-quick-select').value = '';
+            document.getElementById('call-message').value = '';
+            document.getElementById('call-modal').classList.remove('hidden');
+            document.getElementById('call-modal').classList.add('flex');
+        }
+        function closeCallModal() {
+            document.getElementById('call-modal').classList.add('hidden');
+            document.getElementById('call-modal').classList.remove('flex');
+        }
+        function selectAllCallTargets() {
+            document.querySelectorAll('.call-target').forEach(cb => cb.checked = true);
+        }
+        function applyQuickCall() {
+            const val = document.getElementById('call-quick-select').value;
+            if (val) document.getElementById('call-message').value = val;
+        }
+        function sendLiveAlert() {
+            const targets = Array.from(document.querySelectorAll('.call-target:checked')).map(cb => cb.value);
+            const message = document.getElementById('call-message').value.trim();
+            if (targets.length === 0 || !message) {
+                showToast('Choisissez au moins une personne et un message.');
+                return;
+            }
+            state.liveAlerts.unshift({
+                id: Date.now().toString(),
+                targets,
+                message,
+                seenBy: []
+            });
+            saveState();
+            closeCallModal();
+            showToast('📣 Alerte envoyée !');
+            render();
+        }
+        function ackAlert(alertId) {
+            const al = state.liveAlerts.find(a => a.id === alertId);
+            if (!al) return;
+            if (!al.seenBy.includes(activeProfile)) al.seenBy.push(activeProfile);
+            saveState();
+            showToast('👍 Merci, bien noté !');
+            render();
+        }
+        function deleteAlert(alertId) {
+            state.liveAlerts = state.liveAlerts.filter(a => a.id !== alertId);
+            saveState();
+            render();
+        }
+
+        function copyWhatsappSummary() {
+            const remaining = state.tasks.filter(t => !t.done);
+            const text = `Point Atelier des Fêtes :\n` +
+                profiles.map(p => {
+                    const count = remaining.filter(t => t.owner === p.id).length;
+                    return `${p.emoji} ${p.name} : ${count} mission(s) restante(s)`;
+                }).join('\n') +
+                `\n\nProchains rendez-vous : Dim. 20 Brive & feu d'artifice • Lun. 21 Anniv Shams • Mar. 22 Médecin/Maman/Kiné.`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('📋 Résumé copié pour WhatsApp !');
+        }
+
+        function openPrintModal() {
+            const tbody = document.getElementById('print-table-body');
+            const sorted = [...state.tasks].sort((a, b) => a.priority - b.priority);
+            tbody.innerHTML = sorted.map(t => {
+                const prof = profiles.find(p => p.id === t.owner);
+                const mates = getCoWorkers(t);
+                return `
+                    <tr>
+                        <td class="border border-stone-300 p-2 font-semibold whitespace-nowrap">${t.due}</td>
+                        <td class="border border-stone-300 p-2 font-bold text-pine">
+                            ${t.title}
+                            ${mates.length > 0 ? `<div class="text-[10px] font-semibold text-indigo-800 mt-0.5">🤝 Avec : ${mates.join(', ')}</div>` : ''}
+                        </td>
+                        <td class="border border-stone-300 p-2 text-center whitespace-nowrap">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${prof.badge}">${prof.emoji} ${prof.name}</span>
+                        </td>
+                        <td class="border border-stone-300 p-2">
+                            <ul class="space-y-0.5">
+                                ${t.subtasks.map(s => `<li>☐ ${s.text}${s.min ? ` (${s.min} min)` : ''}</li>`).join('')}
+                            </ul>
+                        </td>
+                        <td class="border border-stone-300 p-2 text-center text-lg">☐</td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('print-modal').classList.remove('hidden');
+            document.getElementById('print-modal').classList.add('flex');
+        }
+        function closePrintModal() {
+            document.getElementById('print-modal').classList.add('hidden');
+            document.getElementById('print-modal').classList.remove('flex');
+        }
+
+        function render() {
+            // Sélecteur d'événements
+            document.getElementById('event-header-emoji').textContent = state.emoji || '🎄';
+            document.getElementById('event-header-name').textContent = state.name || 'Noël 2026';
+            document.getElementById('christmas-countdown').textContent = `${state.emoji || '🎄'} ${state.countdown || state.name}`;
+            document.getElementById('event-switcher').innerHTML = store.events.map(ev => `
+                <button onclick="switchEvent('${ev.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${store.activeEventId === ev.id ? 'bg-amber-400 text-pine border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'}">
+                    <span>${ev.emoji || '🎉'}</span>
+                    <span>${ev.name}</span>
+                </button>
+            `).join('');
+
+            // Sélecteur de profils
+            document.getElementById('profile-switcher').innerHTML = profiles.map(p => `
+                <button onclick="setProfile('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border transition shadow-sm ${activeProfile === p.id ? 'bg-pine text-white border-pine' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'}">
+                    <span>${p.emoji}</span>
+                    <span>${p.name}</span>
+                </button>
+            `).join('');
+
+            const prof = profiles.find(p => p.id === activeProfile);
+            document.getElementById('screen-title').textContent = activeTab === 'tasks'
+                ? (prof.id === 'parent' ? 'Espace Admin' : 'Mon espace')
+                : activeTab === 'family' ? 'Planning famille' : 'Rendez-vous';
+            document.getElementById('screen-subtitle').textContent = `${prof.emoji} ${prof.name}${prof.id === 'parent' ? ' — Administrateur' : ''}`;
+
+            // Actions d'en-tête
+            const headerActions = document.getElementById('header-actions');
+            if (activeProfile === 'parent') {
+                const count = state.requests.length;
+                headerActions.innerHTML = `
+                    <button onclick="openRequestsModal()" class="relative bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                        🔔 ${count > 0 ? `<span class="bg-rose-500 text-white px-1.5 rounded-full ml-0.5">${count}</span>` : 'Demandes'}
+                    </button>
+                `;
+            } else {
+                headerActions.innerHTML = `
+                    <button onclick="openProposeModal()" class="bg-amber-400 hover:bg-amber-300 text-pine text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                        ➕ Proposer
+                    </button>
+                `;
+            }
+
+            // Progression globale de la maison
+            const totalTasks = state.tasks.length;
+            const doneTasks = state.tasks.filter(t => t.done).length;
+            const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+            document.getElementById('house-progress-text').textContent = `${pct}% (${doneTasks}/${totalTasks})`;
+            document.getElementById('house-progress-bar').style.width = `${pct}%`;
+
+            // Progression individuelle du profil actif
+            const myAllTasks = state.tasks.filter(t => t.owner === activeProfile);
+            const myTotal = myAllTasks.length;
+            const myDone = myAllTasks.filter(t => t.done).length;
+            const myPct = myTotal === 0 ? 0 : Math.round((myDone / myTotal) * 100);
+            document.getElementById('personal-progress-label').textContent = `${prof.emoji} ${prof.name}`;
+            document.getElementById('personal-progress-text').textContent = `${myPct}% (${myDone}/${myTotal})`;
+            document.getElementById('personal-progress-bar').style.width = `${myPct}%`;
+
+            // Bandeau d'alerte en direct pour l'enfant
+            const banner = document.getElementById('live-alert-banner');
+            const myAlert = activeProfile !== 'parent'
+                ? state.liveAlerts.find(a => a.targets.includes(activeProfile) && !a.seenBy.includes(activeProfile))
+                : null;
+            if (myAlert) {
+                banner.classList.remove('hidden');
+                banner.innerHTML = `
+                    <div class="bg-rose-600 text-white rounded-2xl p-3 shadow-md">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider mb-0.5">📣 C'est le moment !</div>
+                        <div class="text-xs font-semibold mb-2">${myAlert.message}</div>
+                        <button onclick="ackAlert('${myAlert.id}')" class="w-full bg-white text-rose-700 font-extrabold text-xs py-1.5 rounded-xl">OK, j'arrive ! 👍</button>
+                    </div>
+                `;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // Onglets actifs
+            ['tasks', 'family', 'agenda'].forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                btn.className = `flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl ${activeTab === t ? 'text-pine bg-emerald-50' : 'text-stone-400'}`;
+            });
+
+            // Contenu principal
+            const content = document.getElementById('screen-content');
+            if (activeTab === 'tasks') {
+                let html = '';
+                // Outils Admin
+                if (activeProfile === 'parent') {
+                    html += `
+                        <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-2">
+                            <div class="text-xs font-extrabold text-pine">Outils Administrateur</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="openCallModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold py-2 px-2 rounded-xl">📣 Appeler / Lancer</button>
+                                <button onclick="copyWhatsappSummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2 rounded-xl">📋 Résumé WhatsApp</button>
+                                <button onclick="openEditTaskModal(null)" class="bg-pine hover:bg-pine/90 text-white text-[11px] font-bold py-2 px-2 rounded-xl">➕ Ajouter une mission</button>
+                                <button onclick="openTrashModal()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-[11px] font-bold py-2 px-2 rounded-xl">🗑️ Corbeille (${Array.isArray(state.trash) ? state.trash.length : 0})</button>
+                            </div>
+                            <button onclick="openVoiceModal()" class="w-full bg-amber-400 hover:bg-amber-300 text-pine text-xs font-extrabold py-2 px-3 rounded-xl shadow-sm transition">
+                                🎤 Dicter une tâche à la voix
+                            </button>
+                            ${state.liveAlerts.length > 0 ? `
+                                <div class="pt-2 border-t border-stone-100 space-y-1.5">
+                                    <div class="text-[10px] font-bold uppercase text-stone-400">Alertes envoyées</div>
+                                    ${state.liveAlerts.map(a => `
+                                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px] flex items-start justify-between gap-2">
+                                            <div>
+                                                <div class="font-bold text-stone-800">${a.message}</div>
+                                                <div class="text-stone-500 mt-0.5">
+                                                    ${a.targets.map(tid => {
+                                                        const tp = profiles.find(p => p.id === tid);
+                                                        const ok = a.seenBy.includes(tid);
+                                                        return `<span class="mr-1.5 ${ok ? 'text-emerald-700 font-bold' : 'text-amber-700'}">${tp.name}: ${ok ? 'Vu 👍' : 'En attente'}</span>`;
+                                                    }).join('')}
+                                                </div>
+                                            </div>
+                                            <button onclick="deleteAlert('${a.id}')" class="text-stone-400 hover:text-rose-600 font-bold">✕</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                            <div class="text-xs font-extrabold text-amber-900 mb-1">🎁 Notes & Cadeaux (privé)</div>
+                            <textarea oninput="updateNotes(this.value)" rows="2" class="w-full text-xs bg-white border border-amber-200 rounded-xl p-2 focus:outline-none">${state.notes}</textarea>
+                        </div>
+                    `;
+                }
+
+                // Tâches du profil actif
+                const myTasks = state.tasks.filter(t => t.owner === activeProfile).sort((a, b) => a.priority - b.priority);
+                html += myTasks.map(t => {
+                    const subDone = t.subtasks.filter(s => s.done).length;
+                    const subTotal = t.subtasks.length;
+                    const isExpanded = expandedTasks.has(t.id);
+                    return `
+                        <div class="bg-white border ${t.done ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200'} rounded-2xl p-3 shadow-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                        ${getPriorityBadge(t.priority, t.due)}
+                                        ${getCoWorkersBadge(t)}
+                                        ${activeProfile === 'parent' ? `<button onclick="openEditDateModal('${t.id}')" title="Modifier la date" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600">✎ Date</button><button onclick="openEditTaskModal('${t.id}')" title="Modifier la mission" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800">✎ Tâche</button>` : ''}
+                                    </div>
+                                    <button type="button" onclick="toggleTaskExpand('${t.id}')" class="w-full text-left flex items-center justify-between gap-2 group">
+                                        <h3 class="text-sm font-extrabold text-stone-800 group-hover:text-pine transition ${t.done ? 'line-through text-stone-400' : ''}">${t.title}</h3>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">${subDone}/${subTotal}</span>
+                                            <span class="text-xs font-bold text-stone-400 group-hover:text-pine">${isExpanded ? '▾' : '▸'}</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                            ${isExpanded ? `
+                                <div class="space-y-1.5 mt-2.5 pt-2 border-t border-stone-100">
+                                    ${t.subtasks.map(s => `
+                                        <div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl px-2.5 py-2">
+                                            <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                                                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${t.id}', '${s.id}')" class="mt-0.5 w-4 h-4 rounded accent-emerald-700 shrink-0">
+                                                <span class="text-xs leading-snug ${s.done ? 'line-through text-stone-400' : 'text-stone-700'}">${s.text}</span>
+                                            </label>
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                ${s.min && !s.done ? `
+                                                    <button onclick="startTimer(${s.min}, '${s.text.replace(/'/g, "\\'")}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-1 rounded-lg">⏱ ${s.min}m</button>
+                                                    <button onclick="openEditTimeModal('${t.id}', '${s.id}')" title="Modifier le temps" class="bg-stone-200 hover:bg-stone-300 text-stone-700 text-[10px] font-bold px-1.5 py-1 rounded-lg">✎</button>
+                                                ` : ''}
+                                                ${activeProfile === 'parent' ? `<button onclick="openEditSubtaskModal('${t.id}', '${s.id}')" title="Modifier l'étape" class="text-stone-500 hover:text-pine text-[11px] font-bold px-1">✎</button><button onclick="deleteSubtask('${t.id}', '${s.id}')" title="Supprimer l'étape" class="text-rose-400 hover:text-rose-600 text-[11px] font-bold px-1">✕</button>` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                ${activeProfile === 'parent' ? `
+                                    <button onclick="openAddSubtaskModal('${t.id}')" class="mt-2 w-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold py-1.5 rounded-xl">➕ Ajouter une étape</button>
+                                ` : ''}
+                                ${activeProfile !== 'parent' && !t.done ? `
+                                    <div class="flex items-center gap-2 mt-2.5 pt-2 border-t border-stone-100">
+                                        <button onclick="notifyFinish('${t.title.replace(/'/g, "\\'")}')" class="flex-1 bg-pine text-white text-[11px] font-bold py-1.5 rounded-xl">J'ai fini ! 📩</button>
+                                        <button onclick="notifyHelp('${t.title.replace(/'/g, "\\'")}')" class="bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Aide ? 🤝</button>
+                                    </div>
+                                ` : ''}
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+                content.innerHTML = html;
+            } else if (activeTab === 'family') {
+                content.innerHTML = `
+                    <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+                        <div class="text-xs font-extrabold text-pine mb-2">✅ Checklist express avant mardi 12h30</div>
+                        <div class="space-y-1.5">
+                            ${state.expressChecklist.map(item => `
+                                <label class="flex items-center gap-2 bg-stone-50 rounded-xl px-2.5 py-1.5 cursor-pointer">
+                                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleExpress('${item.id}')" class="w-4 h-4 accent-emerald-700">
+                                    <span class="text-xs ${item.done ? 'line-through text-stone-400' : 'text-stone-700'}">${item.text}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        ${state.tasks.map(t => {
+                            const tp = profiles.find(p => p.id === t.owner);
+                            const subDone = t.subtasks.filter(s => s.done).length;
+                            const canOffer = t.owner !== activeProfile && !t.done;
+                            const coWorkersBadge = getCoWorkersBadge(t);
+                            return `
+                                <div class="bg-white border border-stone-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tp.badge} mb-1">${tp.emoji} ${tp.name}</span>
+                                        <div class="text-xs font-bold text-stone-800 truncate">${t.title}</div>
+                                        <div class="text-[10px] text-stone-500">${t.due}</div>
+                                        ${coWorkersBadge ? `<div class="mt-1">${coWorkersBadge}</div>` : ''}
+                                    </div>
+                                    <div class="flex flex-col items-end gap-1 shrink-0">
+                                        <span class="text-xs font-extrabold ${t.done ? 'text-emerald-700' : 'text-stone-600'}">${subDone}/${t.subtasks.length}</span>
+                                        ${activeProfile === 'parent' ? `<button onclick="openEditTaskModal('${t.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">✎ Modifier / Qui</button>` : ''}
+                                        ${canOffer ? `<button onclick="offerHelp('${t.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-1 rounded-lg">Je peux aider 🙋</button>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                const evList = Array.isArray(state.agenda) ? state.agenda : [];
+                content.innerHTML = `
+                    ${activeProfile === 'parent' ? `<button onclick="openEditAgendaModal(null)" class="w-full bg-pine text-white text-xs font-bold py-2 rounded-xl mb-1">➕ Ajouter un rendez-vous</button>` : ''}
+                    ${evList.length === 0 ? `<div class="bg-white border border-stone-200 rounded-2xl p-4 text-center text-xs text-stone-500">Aucun rendez-vous pour cet événement.</div>` : ''}
+                    ${evList.map((ev, idx) => `
+                        <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <span class="text-[11px] font-extrabold text-pine">${ev.day}</span>
+                                <div class="flex items-center gap-1">
+                                    ${ev.time ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${ev.time}</span>` : ''}
+                                    ${activeProfile === 'parent' ? `<button onclick="openEditAgendaModal(${idx})" class="text-[10px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded-lg">✎</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="text-xs font-bold text-stone-800">${ev.title}</div>
+                            <div class="text-[11px] text-stone-500 mt-0.5">📍 ${ev.place}</div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+        }
+
+        window.onload = function () {
+            render();
+        };
+    </script>
+</body>
+</html>
