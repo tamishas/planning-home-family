@@ -68,6 +68,7 @@
             @page { size: landscape; margin: 8mm; }
         }
     </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-cream text-stone-800 min-h-screen flex flex-col items-center py-5 px-3 sm:px-4 relative overflow-x-hidden">
 
@@ -2132,5 +2133,70 @@
             render();
         };
     </script>
+    <script>
+  const SUPABASE_URL = 'https://mccnatbmvliyygwzukaq.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_1J0wwA2UfiiPTjI_FdXxBg_dGOuH8Nk';
+  const STATE_KEY = 'atelier_des_fetes_v37_vocal';
+  const ROW_ID = 'atelier_famille';
+
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let lastRemoteJson = '';
+
+  async function pullFromSupabase() {
+    try {
+      const { data, error } = await supabaseClient
+        .from('app_state')
+        .select('data')
+        .eq('id', ROW_ID)
+        .single();
+      if (error || !data || !data.data || Object.keys(data.data).length === 0) return;
+      const incoming = JSON.stringify(data.data);
+      if (incoming !== lastRemoteJson && incoming !== localStorage.getItem(STATE_KEY)) {
+        lastRemoteJson = incoming;
+        localStorage.setItem(STATE_KEY, incoming);
+        if (typeof state !== 'undefined') state = data.data;
+        if (typeof render === 'function') render();
+      }
+    } catch (e) {
+      console.warn('Erreur lecture Supabase :', e);
+    }
+  }
+
+  async function pushToSupabase(jsonStr) {
+    try {
+      if (!jsonStr || jsonStr === lastRemoteJson) return;
+      lastRemoteJson = jsonStr;
+      await supabaseClient
+        .from('app_state')
+        .upsert({ id: ROW_ID, data: JSON.parse(jsonStr), updated_at: new Date().toISOString() });
+    } catch (e) {
+      console.warn('Erreur écriture Supabase :', e);
+    }
+  }
+
+  // Envoi automatique à chaque sauvegarde locale
+  const _origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value) {
+    _origSetItem(key, value);
+    if (key === STATE_KEY) pushToSupabase(value);
+  };
+
+  // Récupération au démarrage + synchronisation en temps réel
+  pullFromSupabase();
+  supabaseClient
+    .channel('atelier_sync')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` }, (payload) => {
+      if (payload.new && payload.new.data) {
+        const incoming = JSON.stringify(payload.new.data);
+        if (incoming !== lastRemoteJson) {
+          lastRemoteJson = incoming;
+          _origSetItem(STATE_KEY, incoming);
+          if (typeof state !== 'undefined') state = payload.new.data;
+          if (typeof render === 'function') render();
+        }
+      }
+    })
+    .subscribe();
+</script>
 </body>
 </html>
