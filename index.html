@@ -2133,7 +2133,7 @@
             render();
         };
     </script>
-    <script>
+  <script>
   const SUPABASE_URL = 'https://mccnatbmvliyygwzukaq.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_1J0wwA2UfiiPTjI_FdXxBg_dGOuH8Nk';
   const STATE_KEY = 'atelier_des_fetes_v37_vocal';
@@ -2142,6 +2142,17 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let lastRemoteJson = '';
 
+  function applyRemoteStore(remoteData) {
+    if (!remoteData || !Array.isArray(remoteData.events) || remoteData.events.length === 0) return;
+    const incoming = JSON.stringify(remoteData);
+    if (incoming === lastRemoteJson) return;
+    lastRemoteJson = incoming;
+    _origSetItem(STATE_KEY, incoming);
+    store = remoteData;
+    state = store.events.find(e => e.id === store.activeEventId) || store.events[0];
+    if (typeof render === 'function') render();
+  }
+
   async function pullFromSupabase() {
     try {
       const { data, error } = await supabaseClient
@@ -2149,14 +2160,14 @@
         .select('data')
         .eq('id', ROW_ID)
         .single();
-      if (error || !data || !data.data || Object.keys(data.data).length === 0) return;
-      const incoming = JSON.stringify(data.data);
-      if (incoming !== lastRemoteJson && incoming !== localStorage.getItem(STATE_KEY)) {
-        lastRemoteJson = incoming;
-        localStorage.setItem(STATE_KEY, incoming);
-        if (typeof state !== 'undefined') state = data.data;
-        if (typeof render === 'function') render();
+      if (error || !data || !data.data) return;
+
+      // Si la table Supabase est encore vide {}, on pousse immédiatement l'état actuel
+      if (Object.keys(data.data).length === 0) {
+        await pushToSupabase(JSON.stringify(store));
+        return;
       }
+      applyRemoteStore(data.data);
     } catch (e) {
       console.warn('Erreur lecture Supabase :', e);
     }
@@ -2166,9 +2177,10 @@
     try {
       if (!jsonStr || jsonStr === lastRemoteJson) return;
       lastRemoteJson = jsonStr;
-      await supabaseClient
+      const { error } = await supabaseClient
         .from('app_state')
         .upsert({ id: ROW_ID, data: JSON.parse(jsonStr), updated_at: new Date().toISOString() });
+      if (error) console.error('Erreur Supabase upsert :', error);
     } catch (e) {
       console.warn('Erreur écriture Supabase :', e);
     }
@@ -2181,19 +2193,13 @@
     if (key === STATE_KEY) pushToSupabase(value);
   };
 
-  // Récupération au démarrage + synchronisation en temps réel
+  // Récupération au démarrage (et envoi initial si la table est vide) + temps réel
   pullFromSupabase();
   supabaseClient
     .channel('atelier_sync')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` }, (payload) => {
       if (payload.new && payload.new.data) {
-        const incoming = JSON.stringify(payload.new.data);
-        if (incoming !== lastRemoteJson) {
-          lastRemoteJson = incoming;
-          _origSetItem(STATE_KEY, incoming);
-          if (typeof state !== 'undefined') state = payload.new.data;
-          if (typeof render === 'function') render();
-        }
+        applyRemoteStore(payload.new.data);
       }
     })
     .subscribe();
