@@ -2045,6 +2045,40 @@ if (activeProfile === 'parent') {                const count = state.requests.le
                     `;
                 }
 
+                // Sous-tâches déléguées au profil actif depuis la mission de quelqu'un d'autre
+                const delegatedSubtasks = [];
+                state.tasks.forEach(t => {
+                    if (t.owner === activeProfile) return;
+                    const ownerProf = profiles.find(p => p.id === t.owner);
+                    (t.subtasks || []).forEach(s => {
+                        if (s.owner === activeProfile) {
+                            delegatedSubtasks.push({ task: t, sub: s, fromProf: ownerProf });
+                        }
+                    });
+                });
+                if (delegatedSubtasks.length > 0) {
+                    html += `
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 shadow-sm space-y-2">
+                            <div class="text-xs font-extrabold text-indigo-900">🤝 Étapes qui te sont confiées (${delegatedSubtasks.filter(d => d.sub.done).length}/${delegatedSubtasks.length})</div>
+                            <div class="space-y-1.5">
+                                ${delegatedSubtasks.map(({ task, sub, fromProf }) => `
+                                    <div class="flex items-center justify-between gap-2 bg-white border border-indigo-100 rounded-xl px-2.5 py-2">
+                                        <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                                            <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtask('${task.id}', '${sub.id}')" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 shrink-0">
+                                            <div class="min-w-0">
+                                                <div class="text-xs leading-snug ${sub.done ? 'line-through text-stone-400' : 'text-stone-800 font-medium'}">${sub.text}</div>
+                                                <div class="text-[10px] text-indigo-700/80 font-semibold">${task.title} ${fromProf ? `• de ${fromProf.emoji} ${fromProf.name}` : ''}</div>
+                                            </div>
+                                        </label>
+                                        ${sub.min && !sub.done ? `
+                                            <button onclick="startTimer(${sub.min}, '${sub.text.replace(/'/g, "\\'")}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-1 rounded-lg shrink-0">⏱ ${sub.min}m</button>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
                 // Tâches du profil actif
                 const myTasks = state.tasks.filter(t => t.owner === activeProfile).sort((a, b) => a.priority - b.priority);
                 html += myTasks.map(t => {
