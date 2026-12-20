@@ -119,19 +119,21 @@
     </header>
 
     <!-- Barre d'événements (multi-événements & modèles réutilisables) -->
-    <div class="no-print max-w-3xl w-full flex flex-wrap items-center justify-center gap-2 mb-3 relative z-10">
+    <div id="event-bar" class="no-print max-w-3xl w-full flex flex-wrap items-center justify-center gap-2 mb-3 relative z-10 px-2 pt-2 sm:pt-0">
         <div id="event-switcher" class="flex flex-wrap items-center justify-center gap-1.5"></div>
-        <button onclick="openNewEventModal()" class="inline-flex items-center gap-1 bg-pine hover:bg-pine/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm transition">
+        <button id="new-event-btn" onclick="openNewEventModal()" class="inline-flex items-center gap-1 bg-pine hover:bg-pine/90 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm transition">
             ➕ Nouvel événement
         </button>
     </div>
-<!-- Sélecteur de profil + bouton Planning frigo -->
-    <div id="top-controls" class="no-print hidden sm:flex max-w-3xl w-full flex-wrap items-center justify-center gap-2 mb-4 relative z-10">        <div id="profile-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
+
+    <!-- Sélecteur de profil + bouton Planning frigo (masqué si l'appareil est verrouillé sur un enfant) -->
+    <div id="top-controls" class="no-print hidden sm:flex max-w-3xl w-full flex-wrap items-center justify-center gap-2 mb-4 relative z-10">
+        <div id="profile-switcher" class="flex flex-wrap items-center justify-center gap-2"></div>
         <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-pine border border-stone-300 text-xs font-semibold px-3 py-2 rounded-full shadow-sm transition">
             <span>🖨️</span> Planning frigo
         </button>
     </div>
-    <!-- Simulateur de téléphone -->
+
     <!-- Application plein écran sur mobile, centrée sur ordinateur -->
     <main class="no-print w-full max-w-[480px] sm:my-4 relative z-10 flex-1 flex flex-col">
         <!-- Conteneur de l'application -->
@@ -202,8 +204,8 @@
             <!-- Contenu scrollable -->
             <div id="screen-content" class="flex-1 p-3 space-y-3 overflow-y-auto pb-20"></div>
 
-<!-- Barre de navigation basse -->
-             <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold fixed sm:absolute bottom-0 inset-x-0 sm:rounded-b-[28px] z-30">
+            <!-- Barre de navigation basse -->
+            <nav class="bg-white border-t border-stone-200 px-3 py-2 flex items-center justify-around text-[11px] font-semibold fixed sm:absolute bottom-0 inset-x-0 sm:rounded-b-[28px] z-30">
                 <button onclick="setTab('tasks')" id="tab-tasks" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-pine">
                     <span class="text-base">✅</span>
                     <span>Tâches</span>
@@ -219,6 +221,63 @@
             </nav>
         </div>
     </main>
+
+    <!-- Modale Catalogue des pièces (modèles réutilisables) -->
+    <div id="rooms-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-base font-bold text-pine">🏠 Catalogue des pièces</h3>
+                <button onclick="closeRoomsModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold">&times;</button>
+            </div>
+            <p class="text-[11px] text-stone-500 mb-3">Définissez tout ce qu'il y a à faire dans chaque pièce. Vous pourrez ensuite piocher uniquement les étapes voulues et choisir qui s'en occupe pour chaque événement.</p>
+
+            <div class="flex items-center gap-2 mb-3">
+                <input id="new-room-name" type="text" placeholder="Nouvelle pièce (ex : Véranda, Garage...)" class="flex-1 border border-stone-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-pine/30">
+                <button onclick="addRoomTemplate()" class="bg-pine hover:bg-pine/90 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">➕ Ajouter</button>
+            </div>
+
+            <div id="rooms-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+
+            <div class="flex justify-end pt-3 mt-2 border-t border-stone-100">
+                <button onclick="closeRoomsModal()" class="px-4 py-1.5 text-xs font-bold text-white bg-pine rounded-xl">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Piocher une pièce depuis le catalogue vers l'événement actif -->
+    <div id="pick-room-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-base font-bold text-pine">📦 Ajouter depuis le catalogue</h3>
+                <button onclick="closePickRoomModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold">&times;</button>
+            </div>
+            <p class="text-[11px] text-stone-500 mb-2">Choisissez une pièce, cochez seulement les étapes à faire pour cet événement et qui s'en occupe.</p>
+
+            <div class="space-y-2 mb-2">
+                <select id="pick-room-select" onchange="renderPickRoomSteps()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs bg-white font-semibold"></select>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="pick-room-owner" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs bg-white font-semibold">
+                        <option value="parent">🎄 Parent</option>
+                        <option value="assiya">🧋 Assiya</option>
+                        <option value="shams">🎮 Shams</option>
+                        <option value="miya">🍄 Miya</option>
+                    </select>
+                    <input id="pick-room-due" type="text" value="À planifier" placeholder="Échéance" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-bold text-stone-500 mb-1">
+                <span>Étapes à inclure :</span>
+                <button type="button" onclick="toggleAllPickSteps()" class="text-pine underline">Tout cocher / décocher</button>
+            </div>
+            <div id="pick-room-steps" class="space-y-1.5 overflow-y-auto flex-1 mb-3 pr-1"></div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+                <button onclick="closePickRoomModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
+                <button onclick="addPickedRoomToEvent()" class="px-3 py-1.5 text-xs font-bold text-white bg-pine rounded-xl">Ajouter à l'événement</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modale Proposer un ajout (Enfant) -->
     <div id="propose-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -366,7 +425,7 @@
     <div id="new-event-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
             <h3 class="text-base font-bold text-pine mb-1">🎉 Créer / Réutiliser un événement</h3>
-            <p class="text-xs text-stone-500 mb-3">Créez un nouvel événement vierge ou dupliquez l'événement actuel (idéal pour garder votre planning de Noël pour l'année prochaine !).</p>
+            <p class="text-xs text-stone-500 mb-3">Créez un nouvel événement vierge (puis piochez dans votre catalogue de pièces) ou dupliquez l'événement actuel.</p>
             <div class="space-y-2.5 mb-3">
                 <div>
                     <label class="text-[11px] font-bold text-stone-600 block mb-1">Nom de l'événement</label>
@@ -519,25 +578,33 @@
         </div>
     </div>
 
-    <!-- Modale Modifier une micro-étape (Admin) -->
+    <!-- Modale Modifier une micro-étape (Admin) — Multi-propriétaires -->
     <div id="edit-subtask-modal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl">
             <h3 class="text-base font-bold text-pine mb-1">✎ Modifier l'étape</h3>
             <p id="edit-subtask-label" class="text-xs text-stone-500 mb-3"></p>
             <input id="edit-subtask-text" type="text" placeholder="Nouveau texte de l'étape" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-pine/30">
-            <div class="flex items-center gap-2 mb-2">
+            <div class="flex items-center gap-2 mb-3">
                 <input id="edit-subtask-min" type="number" min="1" max="180" placeholder="Min (optionnel)" class="w-28 border border-stone-300 rounded-xl px-3 py-1.5 text-xs">
                 <span class="text-[11px] text-stone-500">minutes (chrono)</span>
             </div>
             <div class="mb-3">
-                <label class="text-[10px] font-bold text-stone-500 block mb-1">Attribuée à (optionnel)</label>
-                <select id="edit-subtask-owner" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs bg-white font-semibold">
-                    <option value="">— Même personne que la mission —</option>
-                    <option value="parent">🎄 Parent</option>
-                    <option value="assiya">🧋 Assiya</option>
-                    <option value="shams">🎮 Shams</option>
-                    <option value="miya">🍄 Miya</option>
-                </select>
+                <label class="text-[10px] font-bold text-stone-500 block mb-1.5">Attribuée à (une ou plusieurs personnes)</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <label class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" value="parent" class="edit-subtask-owner-cb accent-emerald-700"> 🎄 Parent
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" value="assiya" class="edit-subtask-owner-cb accent-amber-600"> 🧋 Assiya
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" value="shams" class="edit-subtask-owner-cb accent-sky-600"> 🎮 Shams
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" value="miya" class="edit-subtask-owner-cb accent-rose-600"> 🍄 Miya
+                    </label>
+                </div>
+                <p class="text-[10px] text-stone-400 mt-1">Laissez vide pour garder le responsable de la mission.</p>
             </div>
             <div class="flex justify-end gap-2">
                 <button onclick="closeEditSubtaskModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
@@ -816,6 +883,28 @@
             trash: []
         };
 
+        // Catalogue par défaut des pièces réutilisables
+        function buildDefaultRoomTemplates() {
+            const map = new Map();
+            defaultState.tasks.forEach(t => {
+                const key = t.title.trim().toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, {
+                        id: 'room-' + key.replace(/[^a-z0-9]/g, '-'),
+                        name: t.title.trim(),
+                        steps: []
+                    });
+                }
+                const entry = map.get(key);
+                (t.subtasks || []).forEach(s => {
+                    if (!entry.steps.some(st => st.text.toLowerCase() === s.text.toLowerCase())) {
+                        entry.steps.push({ text: s.text, min: s.min || null });
+                    }
+                });
+            });
+            return Array.from(map.values());
+        }
+
         // Initialisation du store multi-événements (sauvegarde locale)
         function createDefaultEvent() {
             return {
@@ -838,6 +927,9 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
+                        if (!Array.isArray(parsed.roomTemplates)) {
+                            parsed.roomTemplates = buildDefaultRoomTemplates();
+                        }
                         return parsed;
                     }
                 }
@@ -846,24 +938,40 @@
             }
             return {
                 activeEventId: 'noel-2026',
-                events: [createDefaultEvent()]
+                events: [createDefaultEvent()],
+                roomTemplates: buildDefaultRoomTemplates()
             };
         }
 
         let store = loadStore();
         let state = store.events.find(e => e.id === store.activeEventId) || store.events[0];
-const urlUser = new URLSearchParams(window.location.search).get('u');
+
+        const urlUser = new URLSearchParams(window.location.search).get('u');
         if (urlUser && ['parent', 'assiya', 'shams', 'miya'].includes(urlUser)) {
             localStorage.setItem('atelier_device_profile', urlUser);
         }
         const lockedProfile = localStorage.getItem('atelier_device_profile');
         let activeProfile = lockedProfile || 'parent';
         let adminMode = false;
+        let sortMode = 'date'; // 'date' | 'room'
+        let adminMemberFilter = 'all'; // 'all' | 'parent' | 'assiya' | 'shams' | 'miya'
 
         function toggleAdminMode() {
             adminMode = !adminMode;
             render();
-        }        let activeTab = 'tasks';
+        }
+
+        function setSortMode(mode) {
+            sortMode = mode;
+            render();
+        }
+
+        function setAdminMemberFilter(filter) {
+            adminMemberFilter = filter;
+            render();
+        }
+
+        let activeTab = 'tasks';
         let expandedTasks = new Set();
 
         function toggleTaskExpand(taskId) {
@@ -893,7 +1001,180 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
         }
 
         function setProfile(profileId) {
+            if (lockedProfile && lockedProfile !== 'parent') return;
             activeProfile = profileId;
+            render();
+        }
+
+        // Helpers pour sub.owners (rétrocompatible avec sub.owner)
+        function getSubOwners(sub) {
+            if (Array.isArray(sub.owners) && sub.owners.length > 0) return sub.owners;
+            if (sub.owner) return [sub.owner];
+            return [];
+        }
+
+        function isSubAssignedTo(sub, task, profileId) {
+            const owners = getSubOwners(sub);
+            if (owners.length > 0) return owners.includes(profileId);
+            return task.owner === profileId;
+        }
+
+        // Tri des tâches : par date/priorité OU par pièce
+        function sortTasks(list) {
+            const copy = [...list];
+            if (sortMode === 'room') {
+                return copy.sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }));
+            }
+            return copy.sort((a, b) => {
+                if ((a.priority || 1) !== (b.priority || 1)) return (a.priority || 1) - (b.priority || 1);
+                return (a.due || '').localeCompare(b.due || '', 'fr', { sensitivity: 'base' });
+            });
+        }
+
+        // ================= CATALOGUE DES PIÈCES =================
+        function openRoomsModal() {
+            if (!Array.isArray(store.roomTemplates)) store.roomTemplates = buildDefaultRoomTemplates();
+            renderRoomsList();
+            const modal = document.getElementById('rooms-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeRoomsModal() {
+            const modal = document.getElementById('rooms-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function addRoomTemplate() {
+            const input = document.getElementById('new-room-name');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!Array.isArray(store.roomTemplates)) store.roomTemplates = [];
+            store.roomTemplates.push({ id: 'room-' + Date.now(), name, steps: [] });
+            input.value = '';
+            saveState();
+            renderRoomsList();
+            showToast(`🏠 Pièce « ${name} » ajoutée au catalogue !`);
+        }
+        function deleteRoomTemplate(roomId) {
+            store.roomTemplates = (store.roomTemplates || []).filter(r => r.id !== roomId);
+            saveState();
+            renderRoomsList();
+        }
+        function addStepToRoomTemplate(roomId) {
+            const input = document.getElementById('step-input-' + roomId);
+            const minInput = document.getElementById('step-min-' + roomId);
+            const text = (input ? input.value : '').trim();
+            if (!text) return;
+            const minVal = parseInt(minInput ? minInput.value : '', 10);
+            const room = (store.roomTemplates || []).find(r => r.id === roomId);
+            if (!room) return;
+            room.steps.push({ text, min: (minVal && minVal > 0) ? minVal : null });
+            saveState();
+            renderRoomsList();
+        }
+        function removeStepFromRoomTemplate(roomId, idx) {
+            const room = (store.roomTemplates || []).find(r => r.id === roomId);
+            if (!room) return;
+            room.steps.splice(idx, 1);
+            saveState();
+            renderRoomsList();
+        }
+        function renderRoomsList() {
+            const el = document.getElementById('rooms-list');
+            const list = store.roomTemplates || [];
+            if (list.length === 0) {
+                el.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">Aucune pièce dans le catalogue.</p>`;
+                return;
+            }
+            el.innerHTML = list.map(r => `
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-pine">${r.name} (${r.steps.length})</span>
+                        <button onclick="deleteRoomTemplate('${r.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold">🗑️</button>
+                    </div>
+                    <ul class="space-y-1 mb-2">
+                        ${r.steps.map((st, idx) => `
+                            <li class="flex items-center justify-between gap-2 bg-white border border-stone-100 rounded-lg px-2 py-1 text-[11px]">
+                                <span>${st.text}${st.min ? ` <span class="text-amber-700 font-semibold">(${st.min}m)</span>` : ''}</span>
+                                <button onclick="removeStepFromRoomTemplate('${r.id}', ${idx})" class="text-stone-400 hover:text-rose-600 font-bold">✕</button>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <div class="flex items-center gap-1.5">
+                        <input id="step-input-${r.id}" type="text" placeholder="Ajouter une étape..." class="flex-1 border border-stone-300 rounded-lg px-2 py-1 text-[11px] bg-white">
+                        <input id="step-min-${r.id}" type="number" min="1" max="180" placeholder="Min" class="w-14 border border-stone-300 rounded-lg px-1.5 py-1 text-[11px] bg-white">
+                        <button onclick="addStepToRoomTemplate('${r.id}')" class="bg-pine text-white text-[11px] font-bold px-2 py-1 rounded-lg">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Piocher une pièce depuis le catalogue vers l'événement actuel
+        function openPickRoomModal() {
+            if (!Array.isArray(store.roomTemplates)) store.roomTemplates = buildDefaultRoomTemplates();
+            const sel = document.getElementById('pick-room-select');
+            sel.innerHTML = store.roomTemplates.map(r => `<option value="${r.id}">${r.name} (${r.steps.length} étapes)</option>`).join('');
+            renderPickRoomSteps();
+            const modal = document.getElementById('pick-room-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closePickRoomModal() {
+            const modal = document.getElementById('pick-room-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function renderPickRoomSteps() {
+            const roomId = document.getElementById('pick-room-select').value;
+            const room = (store.roomTemplates || []).find(r => r.id === roomId);
+            const container = document.getElementById('pick-room-steps');
+            if (!room || room.steps.length === 0) {
+                container.innerHTML = `<p class="text-xs text-stone-500 text-center py-3">Cette pièce n'a aucune étape enregistrée.</p>`;
+                return;
+            }
+            container.innerHTML = room.steps.map((st, idx) => `
+                <label class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 cursor-pointer text-xs">
+                    <input type="checkbox" checked data-step-idx="${idx}" class="pick-step-cb w-4 h-4 accent-emerald-700">
+                    <span>${st.text}${st.min ? ` <span class="text-amber-700 font-semibold">(${st.min} min)</span>` : ''}</span>
+                </label>
+            `).join('');
+        }
+        function toggleAllPickSteps() {
+            const cbs = Array.from(document.querySelectorAll('.pick-step-cb'));
+            const allChecked = cbs.every(cb => cb.checked);
+            cbs.forEach(cb => cb.checked = !allChecked);
+        }
+        function addPickedRoomToEvent() {
+            const roomId = document.getElementById('pick-room-select').value;
+            const owner = document.getElementById('pick-room-owner').value;
+            const due = document.getElementById('pick-room-due').value.trim() || 'À planifier';
+            const room = (store.roomTemplates || []).find(r => r.id === roomId);
+            if (!room) return;
+            const chosenIndices = Array.from(document.querySelectorAll('.pick-step-cb:checked')).map(cb => parseInt(cb.getAttribute('data-step-idx'), 10));
+            if (chosenIndices.length === 0) {
+                showToast('Cochez au moins une étape.');
+                return;
+            }
+            const newSubtasks = chosenIndices.map(i => {
+                const st = room.steps[i];
+                const sub = { id: 's-' + Date.now() + '-' + i, text: st.text, done: false };
+                if (st.min) sub.min = st.min;
+                return sub;
+            });
+            const newTask = {
+                id: 't-' + Date.now(),
+                owner,
+                priority: 1,
+                due,
+                title: room.name,
+                done: false,
+                subtasks: newSubtasks
+            };
+            state.tasks.push(newTask);
+            expandedTasks.add(newTask.id);
+            saveState();
+            closePickRoomModal();
+            showToast(`✅ « ${room.name} » (${newSubtasks.length} étape(s)) ajoutée !`);
             render();
         }
 
@@ -1137,7 +1418,6 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
             let working = raw;
             const lower = raw.toLowerCase();
 
-            // Détection du membre
             let detectedOwner = document.getElementById('voice-owner').value;
             if (/\bassiya\b|\bassia\b/.test(lower)) { detectedOwner = 'assiya'; working = working.replace(/\b(pour\s+)?assiy?a\b/gi, ''); }
             else if (/\bshams\b/.test(lower)) { detectedOwner = 'shams'; working = working.replace(/\b(pour\s+)?shams\b/gi, ''); }
@@ -1145,7 +1425,6 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
             else if (/\bparent\b|\bmoi\b/.test(lower)) { detectedOwner = 'parent'; working = working.replace(/\b(pour\s+)?(parent|moi)\b/gi, ''); }
             document.getElementById('voice-owner').value = detectedOwner;
 
-            // Détection d'une pièce/mission existante
             let matchedTitle = '';
             const normRaw = normalizeTaskPlace(working);
             for (const t of state.tasks) {
@@ -1162,7 +1441,6 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
                 document.getElementById('voice-task-title').value = 'Nouvelle mission';
             }
 
-            // Nettoyage de la consigne restante
             working = working
                 .replace(/\b(ajouter|ajoute|mets|mettre|dans|à|a|pour|la|le)\b/gi, ' ')
                 .replace(/\s+/g, ' ')
@@ -1262,7 +1540,10 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
             document.getElementById('edit-subtask-label').textContent = task.title;
             document.getElementById('edit-subtask-text').value = sub.text || '';
             document.getElementById('edit-subtask-min').value = sub.min || '';
-            document.getElementById('edit-subtask-owner').value = sub.owner || '';
+            const currentOwners = getSubOwners(sub);
+            document.querySelectorAll('.edit-subtask-owner-cb').forEach(cb => {
+                cb.checked = currentOwners.includes(cb.value);
+            });
             const modal = document.getElementById('edit-subtask-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1291,11 +1572,12 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
             } else {
                 delete sub.min;
             }
-            const ownerVal = document.getElementById('edit-subtask-owner').value;
-            if (ownerVal && ownerVal !== task.owner) {
-                sub.owner = ownerVal;
+            const selectedOwners = Array.from(document.querySelectorAll('.edit-subtask-owner-cb:checked')).map(cb => cb.value);
+            delete sub.owner;
+            if (selectedOwners.length > 0) {
+                sub.owners = selectedOwners;
             } else {
-                delete sub.owner;
+                delete sub.owners;
             }
             saveState();
             closeEditSubtaskModal();
@@ -1356,930 +1638,4 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
             const idx = state.trash.findIndex(item => item.trashId === trashId);
             if (idx === -1) return;
             const item = state.trash[idx];
-            const task = state.tasks.find(t => t.id === item.taskId);
-            if (!task) {
-                showToast('La mission d\'origine n\'existe plus.');
-                return;
-            }
-            task.subtasks.push(item.subtask);
-            task.done = task.subtasks.every(s => s.done);
-            state.trash.splice(idx, 1);
-            saveState();
-            renderTrashList();
-            showToast('↩️ Étape restaurée !');
-            render();
-        }
-        function deleteTrashItem(trashId) {
-            if (!Array.isArray(state.trash)) return;
-            state.trash = state.trash.filter(item => item.trashId !== trashId);
-            saveState();
-            renderTrashList();
-            render();
-        }
-        function emptyTrash() {
-            state.trash = [];
-            saveState();
-            renderTrashList();
-            showToast('Corbeille vidée.');
-            render();
-        }
-
-        // CRUD Rendez-vous (Admin)
-        let editingAgendaIndex = null;
-        function openEditAgendaModal(idx) {
-            editingAgendaIndex = (idx === undefined || idx === null) ? null : idx;
-            const isNew = editingAgendaIndex === null;
-            document.getElementById('edit-agenda-modal-title').textContent = isNew ? '➕ Ajouter un rendez-vous' : '✎ Modifier le rendez-vous';
-            document.getElementById('agenda-delete-btn').classList.toggle('hidden', isNew);
-            if (isNew) {
-                document.getElementById('agenda-edit-day').value = '';
-                document.getElementById('agenda-edit-time').value = '';
-                document.getElementById('agenda-edit-title').value = '';
-                document.getElementById('agenda-edit-place').value = '';
-            } else {
-                const ev = state.agenda[editingAgendaIndex];
-                if (!ev) return;
-                document.getElementById('agenda-edit-day').value = ev.day || '';
-                document.getElementById('agenda-edit-time').value = ev.time || '';
-                document.getElementById('agenda-edit-title').value = ev.title || '';
-                document.getElementById('agenda-edit-place').value = ev.place || '';
-            }
-            const modal = document.getElementById('edit-agenda-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        function closeEditAgendaModal() {
-            const modal = document.getElementById('edit-agenda-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            editingAgendaIndex = null;
-        }
-        function saveEditAgenda() {
-            const day = document.getElementById('agenda-edit-day').value.trim() || 'À définir';
-            const time = document.getElementById('agenda-edit-time').value.trim() || '';
-            const title = document.getElementById('agenda-edit-title').value.trim();
-            const place = document.getElementById('agenda-edit-place').value.trim() || 'Maison';
-            if (!title) {
-                showToast('Entrez un titre pour le rendez-vous.');
-                return;
-            }
-            if (!Array.isArray(state.agenda)) state.agenda = [];
-            if (editingAgendaIndex !== null) {
-                state.agenda[editingAgendaIndex] = { day, time, title, place };
-                showToast('Rendez-vous mis à jour !');
-            } else {
-                state.agenda.push({ day, time, title, place });
-                showToast('Rendez-vous ajouté !');
-            }
-            saveState();
-            closeEditAgendaModal();
-            render();
-        }
-        function deleteEditingAgenda() {
-            if (editingAgendaIndex === null) return;
-            state.agenda.splice(editingAgendaIndex, 1);
-            saveState();
-            closeEditAgendaModal();
-            showToast('Rendez-vous supprimé.');
-            render();
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2400);
-        }
-
-        function launchConfetti() {
-            const colors = ['#c89b3c', '#1e3a2f', '#e11d48', '#f59e0b', '#10b981'];
-            for (let i = 0; i < 24; i++) {
-                const c = document.createElement('div');
-                c.className = 'confetti';
-                c.style.left = (Math.random() * 100) + 'vw';
-                c.style.top = '18vh';
-                c.style.backgroundColor = colors[i % colors.length];
-                c.style.animationDelay = (Math.random() * 0.25) + 's';
-                document.body.appendChild(c);
-                setTimeout(() => c.remove(), 1500);
-            }
-        }
-
-        // Chrono
-        let timerInterval = null;
-        let timerSecondsLeft = 0;
-        let timerTotalSeconds = 0;
-        let timerLabel = '';
-        let timerPaused = false;
-
-        // Édition de durée (Assiya)
-        let editingTaskId = null;
-        let editingSubId = null;
-
-        function openEditTimeModal(taskId, subId) {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const sub = task.subtasks.find(s => s.id === subId);
-            if (!sub) return;
-            editingTaskId = taskId;
-            editingSubId = subId;
-            document.getElementById('edit-time-label').textContent = sub.text;
-            document.getElementById('edit-time-input').value = sub.min || 10;
-            const modal = document.getElementById('edit-time-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function setQuickTime(val) {
-            document.getElementById('edit-time-input').value = val;
-        }
-
-        function closeEditTimeModal() {
-            const modal = document.getElementById('edit-time-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            editingTaskId = null;
-            editingSubId = null;
-        }
-
-        function saveEditTime() {
-            const val = parseInt(document.getElementById('edit-time-input').value, 10);
-            if (!val || val < 1 || val > 180) {
-                showToast('Entrez une durée entre 1 et 180 minutes.');
-                return;
-            }
-            const task = state.tasks.find(t => t.id === editingTaskId);
-            if (!task) return;
-            const sub = task.subtasks.find(s => s.id === editingSubId);
-            if (!sub) return;
-            sub.min = val;
-            saveState();
-            closeEditTimeModal();
-            showToast(`⏱️ Durée mise à jour : ${val} min`);
-            render();
-        }
-
-        // Édition de date / échéance (Admin)
-        let editingDateTaskId = null;
-
-        function openEditDateModal(taskId) {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            editingDateTaskId = taskId;
-            document.getElementById('edit-date-label').textContent = task.title;
-            document.getElementById('edit-date-input').value = task.due || '';
-            const modal = document.getElementById('edit-date-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function setQuickDate(val) {
-            document.getElementById('edit-date-input').value = val;
-        }
-
-        function closeEditDateModal() {
-            const modal = document.getElementById('edit-date-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            editingDateTaskId = null;
-        }
-
-        function saveEditDate() {
-            const val = document.getElementById('edit-date-input').value.trim();
-            if (!val) {
-                showToast('Entrez une date ou une échéance.');
-                return;
-            }
-            const task = state.tasks.find(t => t.id === editingDateTaskId);
-            if (!task) return;
-            task.due = val;
-            saveState();
-            closeEditDateModal();
-            showToast(`📅 Date mise à jour : ${val}`);
-            render();
-        }
-
-        function setTab(tab) {
-            activeTab = tab;
-            render();
-        }
-
-        function getPriorityBadge(priority, due) {
-            if (priority === 1) return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">1️⃣ ${due}</span>`;
-            if (priority === 2) return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2️⃣ ${due}</span>`;
-            return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">3️⃣ ${due}</span>`;
-        }
-
-        function normalizeTaskPlace(title) {
-            const cleaned = (title || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/\([^)]*\)/g, '')
-                .replace(/\brdc\b/g, 'bas')
-                .replace(/\s+/g, ' ')
-                .trim();
-            return cleaned;
-        }
-
-        function getCoWorkers(task) {
-            const key = normalizeTaskPlace(task.title);
-            const mates = [];
-            const seen = new Set();
-
-            // Détection automatique des autres personnes qui font le même endroit / la même mission
-            state.tasks.forEach(other => {
-                if (other.owner !== task.owner && normalizeTaskPlace(other.title) === key) {
-                    const p = profiles.find(pr => pr.id === other.owner);
-                    if (p && !seen.has(p.name)) {
-                        seen.add(p.name);
-                        mates.push(`${p.emoji} ${p.name}`);
-                    }
-                }
-            });
-
-            // Ajout des volontaires via "Je peux aider 🙋"
-            if (Array.isArray(task.helpers)) {
-                task.helpers.forEach(name => {
-                    if (!seen.has(name)) {
-                        const p = profiles.find(pr => pr.name === name);
-                        seen.add(name);
-                        mates.push(p ? `${p.emoji} ${p.name}` : name);
-                    }
-                });
-            }
-
-            return mates;
-        }
-
-        function getCoWorkersBadge(task) {
-            const mates = getCoWorkers(task);
-            if (mates.length === 0) return '';
-            return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">🤝 Avec : ${mates.join(', ')}</span>`;
-        }
-
-        function toggleSubtask(taskId, subId) {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const sub = task.subtasks.find(s => s.id === subId);
-            if (!sub) return;
-            sub.done = !sub.done;
-            const allDone = task.subtasks.every(s => s.done);
-            const wasDone = task.done;
-            task.done = allDone;
-            if (allDone && !wasDone) {
-                launchConfetti();
-                showToast('🎉 Bravo ! Pièce terminée à 100 % !');
-            }
-            saveState();
-            render();
-        }
-
-        function toggleExpress(id) {
-            const item = state.expressChecklist.find(i => i.id === id);
-            if (!item) return;
-            item.done = !item.done;
-            saveState();
-            render();
-        }
-
-        function updateNotes(val) {
-            state.notes = val;
-            saveState();
-        }
-
-        function startTimer(minutes, label) {
-            clearInterval(timerInterval);
-            timerTotalSeconds = minutes * 60;
-            timerSecondsLeft = timerTotalSeconds;
-            timerLabel = label;
-            timerPaused = false;
-            renderTimerBar();
-            timerInterval = setInterval(() => {
-                if (!timerPaused && timerSecondsLeft > 0) {
-                    timerSecondsLeft--;
-                    if (timerSecondsLeft === 0) {
-                        clearInterval(timerInterval);
-                        launchConfetti();
-                        showToast('⏰ Temps écoulé ! Bravo pour ton effort !');
-                    }
-                    renderTimerBar();
-                }
-            }, 1000);
-        }
-
-        function togglePauseTimer() {
-            timerPaused = !timerPaused;
-            renderTimerBar();
-        }
-
-        function stopTimer() {
-            clearInterval(timerInterval);
-            timerSecondsLeft = 0;
-            document.getElementById('active-timer-bar').classList.add('hidden');
-        }
-
-        function renderTimerBar() {
-            const bar = document.getElementById('active-timer-bar');
-            if (timerSecondsLeft <= 0) {
-                bar.classList.add('hidden');
-                return;
-            }
-            const m = Math.floor(timerSecondsLeft / 60).toString().padStart(2, '0');
-            const s = (timerSecondsLeft % 60).toString().padStart(2, '0');
-            bar.classList.remove('hidden');
-            bar.innerHTML = `
-                <div class="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-sm">
-                    <div class="min-w-0">
-                        <div class="text-[10px] font-bold uppercase text-amber-700">⏱️ Chrono en cours</div>
-                        <div class="text-xs font-semibold text-stone-800 truncate">${timerLabel}</div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="font-mono text-sm font-extrabold text-pine bg-white px-2 py-0.5 rounded-lg border border-amber-200">${m}:${s}</span>
-                        <button onclick="togglePauseTimer()" class="text-xs font-bold px-2 py-1 rounded-lg bg-amber-200 text-amber-900">${timerPaused ? '▶' : '⏸'}</button>
-                        <button onclick="stopTimer()" class="text-xs font-bold px-2 py-1 rounded-lg bg-stone-200 text-stone-700">✕</button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function notifyFinish(taskTitle) {
-            const prof = profiles.find(p => p.id === activeProfile);
-            state.requests.unshift({
-                id: Date.now().toString(),
-                from: prof.name,
-                type: 'finish',
-                text: `J'ai fini : ${taskTitle}`
-            });
-            saveState();
-            showToast('📩 Message envoyé à l\'administrateur !');
-            render();
-        }
-
-        function notifyHelp(taskTitle) {
-            const prof = profiles.find(p => p.id === activeProfile);
-            state.requests.unshift({
-                id: Date.now().toString(),
-                from: prof.name,
-                type: 'help',
-                text: `Besoin d'aide sur : ${taskTitle}`
-            });
-            saveState();
-            showToast('🤝 Demande d\'aide envoyée !');
-            render();
-        }
-
-        function offerHelp(taskId) {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const prof = profiles.find(p => p.id === activeProfile);
-            const target = profiles.find(p => p.id === task.owner);
-            if (!Array.isArray(task.helpers)) task.helpers = [];
-            if (task.helpers.includes(prof.name)) {
-                showToast('🙋 Tu as déjà proposé ton aide sur cette tâche.');
-                return;
-            }
-            task.helpers.push(prof.name);
-            state.requests.unshift({
-                id: Date.now().toString(),
-                from: prof.name,
-                type: 'offer',
-                text: `Propose son aide à ${target ? target.name : ''} sur : ${task.title}`
-            });
-            saveState();
-            showToast(`🙋 Merci ! Aide proposée pour ${task.title}`);
-            render();
-        }
-
-        function openProposeModal() {
-            document.getElementById('propose-input').value = '';
-            document.getElementById('propose-modal').classList.remove('hidden');
-            document.getElementById('propose-modal').classList.add('flex');
-        }
-        function closeProposeModal() {
-            document.getElementById('propose-modal').classList.add('hidden');
-            document.getElementById('propose-modal').classList.remove('flex');
-        }
-        function submitProposal() {
-            const text = document.getElementById('propose-input').value.trim();
-            if (!text) return;
-            const prof = profiles.find(p => p.id === activeProfile);
-            state.requests.unshift({ id: Date.now().toString(), from: prof.name, type: 'proposal', text });
-            saveState();
-            closeProposeModal();
-            showToast('Proposition envoyée à l\'administrateur !');
-            render();
-        }
-
-        function openRequestsModal() {
-            renderRequestsList();
-            document.getElementById('requests-modal').classList.remove('hidden');
-            document.getElementById('requests-modal').classList.add('flex');
-        }
-        function closeRequestsModal() {
-            document.getElementById('requests-modal').classList.add('hidden');
-            document.getElementById('requests-modal').classList.remove('flex');
-        }
-        function dismissRequest(id) {
-            state.requests = state.requests.filter(r => r.id !== id);
-            saveState();
-            renderRequestsList();
-            render();
-        }
-        function renderRequestsList() {
-            const el = document.getElementById('requests-list');
-            if (state.requests.length === 0) {
-                el.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">Aucune demande en attente.</p>`;
-                return;
-            }
-            el.innerHTML = state.requests.map(r => `
-                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50">
-                    <div class="flex items-center justify-between text-[11px] font-bold text-pine mb-1">
-                        <span>${r.type === 'help' ? '🤝 Aide demandée' : r.type === 'offer' ? '🙋 Aide proposée' : r.type === 'finish' ? '✅ Terminé' : '➕ Proposition'} — ${r.from}</span>
-                    </div>
-                    <p class="text-xs text-stone-700 mb-2">${r.text}</p>
-                    <div class="flex justify-end gap-1.5">
-                        <button onclick="dismissRequest('${r.id}')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-pine text-white">OK / Traité</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function openCallModal() {
-            document.querySelectorAll('.call-target').forEach(cb => cb.checked = false);
-            document.getElementById('call-quick-select').value = '';
-            document.getElementById('call-message').value = '';
-            document.getElementById('call-modal').classList.remove('hidden');
-            document.getElementById('call-modal').classList.add('flex');
-        }
-        function closeCallModal() {
-            document.getElementById('call-modal').classList.add('hidden');
-            document.getElementById('call-modal').classList.remove('flex');
-        }
-        function selectAllCallTargets() {
-            document.querySelectorAll('.call-target').forEach(cb => cb.checked = true);
-        }
-        function applyQuickCall() {
-            const val = document.getElementById('call-quick-select').value;
-            if (val) document.getElementById('call-message').value = val;
-        }
-        function sendLiveAlert() {
-            const targets = Array.from(document.querySelectorAll('.call-target:checked')).map(cb => cb.value);
-            const message = document.getElementById('call-message').value.trim();
-            if (targets.length === 0 || !message) {
-                showToast('Choisissez au moins une personne et un message.');
-                return;
-            }
-            state.liveAlerts.unshift({
-                id: Date.now().toString(),
-                targets,
-                message,
-                seenBy: []
-            });
-            saveState();
-            closeCallModal();
-            showToast('📣 Alerte envoyée !');
-            render();
-        }
-        function ackAlert(alertId) {
-            const al = state.liveAlerts.find(a => a.id === alertId);
-            if (!al) return;
-            if (!al.seenBy.includes(activeProfile)) al.seenBy.push(activeProfile);
-            saveState();
-            showToast('👍 Merci, bien noté !');
-            render();
-        }
-        function deleteAlert(alertId) {
-            state.liveAlerts = state.liveAlerts.filter(a => a.id !== alertId);
-            saveState();
-            render();
-        }
-
-        function copyWhatsappSummary() {
-            const remaining = state.tasks.filter(t => !t.done);
-            const text = `Point Atelier des Fêtes :\n` +
-                profiles.map(p => {
-                    const count = remaining.filter(t => t.owner === p.id).length;
-                    return `${p.emoji} ${p.name} : ${count} mission(s) restante(s)`;
-                }).join('\n') +
-                `\n\nProchains rendez-vous : Dim. 20 Brive & feu d'artifice • Lun. 21 Anniv Shams • Mar. 22 Médecin/Maman/Kiné.`;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-            showToast('📋 Résumé copié pour WhatsApp !');
-        }
-
-        function openPrintModal() {
-            const tbody = document.getElementById('print-table-body');
-            const sorted = [...state.tasks].sort((a, b) => a.priority - b.priority);
-            tbody.innerHTML = sorted.map(t => {
-                const prof = profiles.find(p => p.id === t.owner);
-                const mates = getCoWorkers(t);
-                return `
-                    <tr>
-                        <td class="border border-stone-300 p-2 font-semibold whitespace-nowrap">${t.due}</td>
-                        <td class="border border-stone-300 p-2 font-bold text-pine">
-                            ${t.title}
-                            ${mates.length > 0 ? `<div class="text-[10px] font-semibold text-indigo-800 mt-0.5">🤝 Avec : ${mates.join(', ')}</div>` : ''}
-                        </td>
-                        <td class="border border-stone-300 p-2 text-center whitespace-nowrap">
-                            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${prof.badge}">${prof.emoji} ${prof.name}</span>
-                        </td>
-                        <td class="border border-stone-300 p-2">
-                            <ul class="space-y-0.5">
-                                ${t.subtasks.map(s => {
-                                    const sp = s.owner && s.owner !== t.owner ? profiles.find(p => p.id === s.owner) : null;
-                                    return `<li>☐ ${s.text}${s.min ? ` (${s.min} min)` : ''}${sp ? ` <strong>→ ${sp.emoji} ${sp.name}</strong>` : ''}</li>`;
-                                }).join('')}
-                            </ul>
-                        </td>
-                        <td class="border border-stone-300 p-2 text-center text-lg">☐</td>
-                    </tr>
-                `;
-            }).join('');
-            document.getElementById('print-modal').classList.remove('hidden');
-            document.getElementById('print-modal').classList.add('flex');
-        }
-        function closePrintModal() {
-            document.getElementById('print-modal').classList.add('hidden');
-            document.getElementById('print-modal').classList.remove('flex');
-        }
-
-        function render() {
-            // Sélecteur d'événements
-            document.getElementById('event-header-emoji').textContent = state.emoji || '🎄';
-            document.getElementById('event-header-name').textContent = state.name || 'Noël 2026';
-            document.getElementById('christmas-countdown').textContent = `${state.emoji || '🎄'} ${state.countdown || state.name}`;
-            document.getElementById('event-switcher').innerHTML = store.events.map(ev => `
-                <button onclick="switchEvent('${ev.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${store.activeEventId === ev.id ? 'bg-amber-400 text-pine border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'}">
-                    <span>${ev.emoji || '🎉'}</span>
-                    <span>${ev.name}</span>
-                </button>
-            `).join('');
-
-            // Sélecteur de profils
-            document.getElementById('profile-switcher').innerHTML = profiles.map(p => `
-                <button onclick="setProfile('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border transition shadow-sm ${activeProfile === p.id ? 'bg-pine text-white border-pine' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'}">
-                    <span>${p.emoji}</span>
-                    <span>${p.name}</span>
-                </button>
-            `).join('');
-
-            const prof = profiles.find(p => p.id === activeProfile);
-            document.getElementById('screen-title').textContent = activeTab === 'tasks'
-                ? (prof.id === 'parent' ? 'Espace Admin' : 'Mon espace')
-                : activeTab === 'family' ? 'Planning famille' : 'Rendez-vous';
-            document.getElementById('screen-subtitle').textContent = `${prof.emoji} ${prof.name}${prof.id === 'parent' ? ' — Administrateur' : ''}`;
-
-            // Actions d'en-tête
-            const headerActions = document.getElementById('header-actions');
-if (activeProfile === 'parent') {                const count = state.requests.length;
-                headerActions.innerHTML = `
-                    <button onclick="toggleAdminMode()" class="${adminMode ? 'bg-amber-400 text-pine' : 'bg-white/15 text-white'} hover:opacity-90 text-[11px] font-bold px-2.5 py-1 rounded-full">
-                        ${adminMode ? '✅ Quitter Admin' : '⚙️ Admin'}
-                    </button>
-                    ${adminMode ? `
-                        <button onclick="openRequestsModal()" class="relative bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
-                            🔔 ${count > 0 ? `<span class="bg-rose-500 text-white px-1.5 rounded-full ml-0.5">${count}</span>` : ''}
-                        </button>
-                    ` : ''}
-                `;
-            } else {
-                headerActions.innerHTML = `
-                    <button onclick="openProposeModal()" class="bg-amber-400 hover:bg-amber-300 text-pine text-[11px] font-extrabold px-2.5 py-1 rounded-full">
-                        ➕ Proposer
-                    </button>
-                `;
-            }
-
-            // Progression globale de la maison
-            const totalTasks = state.tasks.length;
-            const doneTasks = state.tasks.filter(t => t.done).length;
-            const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
-            document.getElementById('house-progress-text').textContent = `${pct}% (${doneTasks}/${totalTasks})`;
-            document.getElementById('house-progress-bar').style.width = `${pct}%`;
-
-            // Progression individuelle du profil actif
-            const myAllTasks = state.tasks.filter(t => t.owner === activeProfile);
-            const myTotal = myAllTasks.length;
-            const myDone = myAllTasks.filter(t => t.done).length;
-            const myPct = myTotal === 0 ? 0 : Math.round((myDone / myTotal) * 100);
-            document.getElementById('personal-progress-label').textContent = `${prof.emoji} ${prof.name}`;
-            document.getElementById('personal-progress-text').textContent = `${myPct}% (${myDone}/${myTotal})`;
-            document.getElementById('personal-progress-bar').style.width = `${myPct}%`;
-
-            // Bandeau d'alerte en direct pour l'enfant
-            const banner = document.getElementById('live-alert-banner');
-            const myAlert = activeProfile !== 'parent'
-                ? state.liveAlerts.find(a => a.targets.includes(activeProfile) && !a.seenBy.includes(activeProfile))
-                : null;
-            if (myAlert) {
-                banner.classList.remove('hidden');
-                banner.innerHTML = `
-                    <div class="bg-rose-600 text-white rounded-2xl p-3 shadow-md">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider mb-0.5">📣 C'est le moment !</div>
-                        <div class="text-xs font-semibold mb-2">${myAlert.message}</div>
-                        <button onclick="ackAlert('${myAlert.id}')" class="w-full bg-white text-rose-700 font-extrabold text-xs py-1.5 rounded-xl">OK, j'arrive ! 👍</button>
-                    </div>
-                `;
-            } else {
-                banner.classList.add('hidden');
-            }
-
-            // Onglets actifs
-            ['tasks', 'family', 'agenda'].forEach(t => {
-                const btn = document.getElementById('tab-' + t);
-                btn.className = `flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl ${activeTab === t ? 'text-pine bg-emerald-50' : 'text-stone-400'}`;
-            });
-
-            // Contenu principal
-            const content = document.getElementById('screen-content');
-            if (activeTab === 'tasks') {
-                let html = '';
-                if (activeProfile === 'parent' && adminMode) {
-                    html += `
-                        <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-2">
-                            <div class="text-xs font-extrabold text-pine">Outils Administrateur</div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button onclick="openCallModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold py-2 px-2 rounded-xl">📣 Appeler / Lancer</button>
-                                <button onclick="copyWhatsappSummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2 rounded-xl">📋 Résumé WhatsApp</button>
-                                <button onclick="openEditTaskModal(null)" class="bg-pine hover:bg-pine/90 text-white text-[11px] font-bold py-2 px-2 rounded-xl">➕ Ajouter une mission</button>
-                                <button onclick="openTrashModal()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-[11px] font-bold py-2 px-2 rounded-xl">🗑️ Corbeille (${Array.isArray(state.trash) ? state.trash.length : 0})</button>
-                            </div>
-                            <button onclick="openVoiceModal()" class="w-full bg-amber-400 hover:bg-amber-300 text-pine text-xs font-extrabold py-2 px-3 rounded-xl shadow-sm transition">
-                                🎤 Dicter une tâche à la voix
-                            </button>
-                            ${state.liveAlerts.length > 0 ? `
-                                <div class="pt-2 border-t border-stone-100 space-y-1.5">
-                                    <div class="text-[10px] font-bold uppercase text-stone-400">Alertes envoyées</div>
-                                    ${state.liveAlerts.map(a => `
-                                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px] flex items-start justify-between gap-2">
-                                            <div>
-                                                <div class="font-bold text-stone-800">${a.message}</div>
-                                                <div class="text-stone-500 mt-0.5">
-                                                    ${a.targets.map(tid => {
-                                                        const tp = profiles.find(p => p.id === tid);
-                                                        const ok = a.seenBy.includes(tid);
-                                                        return `<span class="mr-1.5 ${ok ? 'text-emerald-700 font-bold' : 'text-amber-700'}">${tp.name}: ${ok ? 'Vu 👍' : 'En attente'}</span>`;
-                                                    }).join('')}
-                                                </div>
-                                            </div>
-                                            <button onclick="deleteAlert('${a.id}')" class="text-stone-400 hover:text-rose-600 font-bold">✕</button>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            ` : ''}
-                        </div>
-                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-                            <div class="text-xs font-extrabold text-amber-900 mb-1">🎁 Notes & Cadeaux (privé)</div>
-                            <textarea oninput="updateNotes(this.value)" rows="2" class="w-full text-xs bg-white border border-amber-200 rounded-xl p-2 focus:outline-none">${state.notes}</textarea>
-                        </div>
-                    `;
-                }
-
-                // Sous-tâches déléguées au profil actif depuis la mission de quelqu'un d'autre
-                const delegatedSubtasks = [];
-                state.tasks.forEach(t => {
-                    if (t.owner === activeProfile) return;
-                    const ownerProf = profiles.find(p => p.id === t.owner);
-                    (t.subtasks || []).forEach(s => {
-                        if (s.owner === activeProfile) {
-                            delegatedSubtasks.push({ task: t, sub: s, fromProf: ownerProf });
-                        }
-                    });
-                });
-                if (delegatedSubtasks.length > 0) {
-                    html += `
-                        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 shadow-sm space-y-2">
-                            <div class="text-xs font-extrabold text-indigo-900">🤝 Étapes qui te sont confiées (${delegatedSubtasks.filter(d => d.sub.done).length}/${delegatedSubtasks.length})</div>
-                            <div class="space-y-1.5">
-                                ${delegatedSubtasks.map(({ task, sub, fromProf }) => `
-                                    <div class="flex items-center justify-between gap-2 bg-white border border-indigo-100 rounded-xl px-2.5 py-2">
-                                        <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
-                                            <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtask('${task.id}', '${sub.id}')" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 shrink-0">
-                                            <div class="min-w-0">
-                                                <div class="text-xs leading-snug ${sub.done ? 'line-through text-stone-400' : 'text-stone-800 font-medium'}">${sub.text}</div>
-                                                <div class="text-[10px] text-indigo-700/80 font-semibold">${task.title} ${fromProf ? `• de ${fromProf.emoji} ${fromProf.name}` : ''}</div>
-                                            </div>
-                                        </label>
-                                        ${sub.min && !sub.done ? `
-                                            <button onclick="startTimer(${sub.min}, '${sub.text.replace(/'/g, "\\'")}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-1 rounded-lg shrink-0">⏱ ${sub.min}m</button>
-                                        ` : ''}
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `;
-                }
-                // Tâches du profil actif
-                const myTasks = state.tasks.filter(t => t.owner === activeProfile).sort((a, b) => a.priority - b.priority);
-                html += myTasks.map(t => {
-                    const subDone = t.subtasks.filter(s => s.done).length;
-                    const subTotal = t.subtasks.length;
-                    const isExpanded = expandedTasks.has(t.id);
-                    return `
-                        <div class="bg-white border ${t.done ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200'} rounded-2xl p-3 shadow-sm">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                                        ${getPriorityBadge(t.priority, t.due)}
-                                        ${getCoWorkersBadge(t)}
-                                        ${activeProfile === 'parent' && adminMode ? `<button onclick="openEditDateModal('${t.id}')" title="Modifier la date" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600">✎ Date</button><button onclick="openEditTaskModal('${t.id}')" title="Modifier la mission" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800">✎ Tâche</button>` : ''}
-                                    </div>
-                                    <button type="button" onclick="toggleTaskExpand('${t.id}')" class="w-full text-left flex items-center justify-between gap-2 group">
-                                        <h3 class="text-sm font-extrabold text-stone-800 group-hover:text-pine transition ${t.done ? 'line-through text-stone-400' : ''}">${t.title}</h3>
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">${subDone}/${subTotal}</span>
-                                            <span class="text-xs font-bold text-stone-400 group-hover:text-pine">${isExpanded ? '▾' : '▸'}</span>
-                                        </div>
-                                    </button>
-                                </div>
-                            </div>
-                            ${isExpanded ? `
-                                <div class="space-y-1.5 mt-2.5 pt-2 border-t border-stone-100">
-                                    ${t.subtasks.map(s => `
-                                        <div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl px-2.5 py-2">
-                                            <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${t.id}', '${s.id}')" class="mt-0.5 w-4 h-4 rounded accent-emerald-700 shrink-0">
-                                                <span class="text-xs leading-snug ${s.done ? 'line-through text-stone-400' : 'text-stone-700'}">
-                                                    ${s.text}
-                                                    ${s.owner && s.owner !== t.owner ? (() => {
-                                                        const sp = profiles.find(p => p.id === s.owner);
-                                                        return sp ? `<span class="inline-block ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${sp.badge}">${sp.emoji} ${sp.name}</span>` : '';
-                                                    })() : ''}
-                                                </span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                ${s.min && !s.done ? `
-                                                    <button onclick="startTimer(${s.min}, '${s.text.replace(/'/g, "\\'")}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-1 rounded-lg">⏱ ${s.min}m</button>
-                                                    <button onclick="openEditTimeModal('${t.id}', '${s.id}')" title="Modifier le temps" class="bg-stone-200 hover:bg-stone-300 text-stone-700 text-[10px] font-bold px-1.5 py-1 rounded-lg">✎</button>
-                                                ` : ''}
-                                                ${(activeProfile === 'parent' && adminMode) ? `<button onclick="openEditSubtaskModal('${t.id}', '${s.id}')" title="Modifier l'étape" class="text-stone-500 hover:text-pine text-[11px] font-bold px-1">✎</button><button onclick="deleteSubtask('${t.id}', '${s.id}')" title="Supprimer l'étape" class="text-rose-400 hover:text-rose-600 text-[11px] font-bold px-1">✕</button>` : ''}
-                                            </div>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                                ${(activeProfile === 'parent' && adminMode) ? `
-                                    <button onclick="openAddSubtaskModal('${t.id}')" class="mt-2 w-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold py-1.5 rounded-xl">➕ Ajouter une étape</button>
-                                ` : ''}
-                                ${activeProfile !== 'parent' && !t.done ? `
-                                    <div class="flex items-center gap-2 mt-2.5 pt-2 border-t border-stone-100">
-                                        <button onclick="notifyFinish('${t.title.replace(/'/g, "\\'")}')" class="flex-1 bg-pine text-white text-[11px] font-bold py-1.5 rounded-xl">J'ai fini ! 📩</button>
-                                        <button onclick="notifyHelp('${t.title.replace(/'/g, "\\'")}')" class="bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">Aide ? 🤝</button>
-                                    </div>
-                                ` : ''}
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-                content.innerHTML = html;
-            } else if (activeTab === 'family') {
-                content.innerHTML = `
-                    <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
-                        <div class="text-xs font-extrabold text-pine mb-2">✅ Checklist express avant mardi 12h30</div>
-                        <div class="space-y-1.5">
-                            ${state.expressChecklist.map(item => `
-                                <label class="flex items-center gap-2 bg-stone-50 rounded-xl px-2.5 py-1.5 cursor-pointer">
-                                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleExpress('${item.id}')" class="w-4 h-4 accent-emerald-700">
-                                    <span class="text-xs ${item.done ? 'line-through text-stone-400' : 'text-stone-700'}">${item.text}</span>
-                                </label>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div class="space-y-2">
-                        ${state.tasks.map(t => {
-                            const tp = profiles.find(p => p.id === t.owner);
-                            const subDone = t.subtasks.filter(s => s.done).length;
-                            const canOffer = t.owner !== activeProfile && !t.done;
-                            const coWorkersBadge = getCoWorkersBadge(t);
-                            return `
-                                <div class="bg-white border border-stone-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
-                                    <div class="min-w-0 flex-1">
-                                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tp.badge} mb-1">${tp.emoji} ${tp.name}</span>
-                                        <div class="text-xs font-bold text-stone-800 truncate">${t.title}</div>
-                                        <div class="text-[10px] text-stone-500">${t.due}</div>
-                                        ${coWorkersBadge ? `<div class="mt-1">${coWorkersBadge}</div>` : ''}
-                                    </div>
-                                    <div class="flex flex-col items-end gap-1 shrink-0">
-                                        <span class="text-xs font-extrabold ${t.done ? 'text-emerald-700' : 'text-stone-600'}">${subDone}/${t.subtasks.length}</span>
-                                        ${activeProfile === 'parent' && adminMode ? `<button onclick="openEditTaskModal('${t.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">✎ Modifier / Qui</button>` : ''}
-                                        ${canOffer ? `<button onclick="offerHelp('${t.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-1 rounded-lg">Je peux aider 🙋</button>` : ''}
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            } else {
-                const evList = Array.isArray(state.agenda) ? state.agenda : [];
-                content.innerHTML = `
-                    ${activeProfile === 'parent' ? `<button onclick="openEditAgendaModal(null)" class="w-full bg-pine text-white text-xs font-bold py-2 rounded-xl mb-1">➕ Ajouter un rendez-vous</button>` : ''}
-                    ${evList.length === 0 ? `<div class="bg-white border border-stone-200 rounded-2xl p-4 text-center text-xs text-stone-500">Aucun rendez-vous pour cet événement.</div>` : ''}
-                    ${evList.map((ev, idx) => `
-                        <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
-                            <div class="flex items-center justify-between gap-2 mb-0.5">
-                                <span class="text-[11px] font-extrabold text-pine">${ev.day}</span>
-                                <div class="flex items-center gap-1">
-                                    ${ev.time ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${ev.time}</span>` : ''}
-                                    ${activeProfile === 'parent' ? `<button onclick="openEditAgendaModal(${idx})" class="text-[10px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded-lg">✎</button>` : ''}
-                                </div>
-                            </div>
-                            <div class="text-xs font-bold text-stone-800">${ev.title}</div>
-                            <div class="text-[11px] text-stone-500 mt-0.5">📍 ${ev.place}</div>
-                        </div>
-                    `).join('')}
-                `;
-            }
-        }
-
-        window.onload = function () {
-            render();
-        };
-    </script>
-  <script>
-  const SUPABASE_URL = 'https://mccnatbmvliyygwzukaq.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_1J0wwA2UfiiPTjI_FdXxBg_dGOuH8Nk';
-  const STATE_KEY = 'atelier_des_fetes_v37_vocal';
-  const ROW_ID = 'atelier_famille';
-
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  let lastRemoteJson = '';
-
-  function applyRemoteStore(remoteData) {
-    if (!remoteData || !Array.isArray(remoteData.events) || remoteData.events.length === 0) return;
-    const incoming = JSON.stringify(remoteData);
-    if (incoming === lastRemoteJson) return;
-    lastRemoteJson = incoming;
-    _origSetItem(STATE_KEY, incoming);
-    store = remoteData;
-    state = store.events.find(e => e.id === store.activeEventId) || store.events[0];
-    if (typeof render === 'function') render();
-  }
-
-  async function pullFromSupabase() {
-    try {
-      const { data, error } = await supabaseClient
-        .from('app_state')
-        .select('data')
-        .eq('id', ROW_ID)
-        .single();
-      if (error || !data || !data.data) return;
-
-      // Si la table Supabase est encore vide {}, on pousse immédiatement l'état actuel
-      if (Object.keys(data.data).length === 0) {
-        await pushToSupabase(JSON.stringify(store));
-        return;
-      }
-      applyRemoteStore(data.data);
-    } catch (e) {
-      console.warn('Erreur lecture Supabase :', e);
-    }
-  }
-
-  async function pushToSupabase(jsonStr) {
-    try {
-      if (!jsonStr || jsonStr === lastRemoteJson) return;
-      lastRemoteJson = jsonStr;
-      const { error } = await supabaseClient
-        .from('app_state')
-        .upsert({ id: ROW_ID, data: JSON.parse(jsonStr), updated_at: new Date().toISOString() });
-      if (error) console.error('Erreur Supabase upsert :', error);
-    } catch (e) {
-      console.warn('Erreur écriture Supabase :', e);
-    }
-  }
-
-  // Envoi automatique à chaque sauvegarde locale
-  const _origSetItem = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function(key, value) {
-    _origSetItem(key, value);
-    if (key === STATE_KEY) pushToSupabase(value);
-  };
-
-  // Récupération au démarrage (et envoi initial si la table est vide) + temps réel
-  pullFromSupabase();
-  supabaseClient
-    .channel('atelier_sync')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${ROW_ID}` }, (payload) => {
-      if (payload.new && payload.new.data) {
-        applyRemoteStore(payload.new.data);
-      }
-    })
-    .subscribe();
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW:', err));
-  }
-</script>
-</body>
-</html>
+            const task = state.tasks.find(t => t
