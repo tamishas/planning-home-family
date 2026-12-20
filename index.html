@@ -524,9 +524,19 @@
             <h3 class="text-base font-bold text-pine mb-1">✎ Modifier l'étape</h3>
             <p id="edit-subtask-label" class="text-xs text-stone-500 mb-3"></p>
             <input id="edit-subtask-text" type="text" placeholder="Nouveau texte de l'étape" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-pine/30">
-            <div class="flex items-center gap-2 mb-3">
+            <div class="flex items-center gap-2 mb-2">
                 <input id="edit-subtask-min" type="number" min="1" max="180" placeholder="Min (optionnel)" class="w-28 border border-stone-300 rounded-xl px-3 py-1.5 text-xs">
                 <span class="text-[11px] text-stone-500">minutes (chrono)</span>
+            </div>
+            <div class="mb-3">
+                <label class="text-[10px] font-bold text-stone-500 block mb-1">Attribuée à (optionnel)</label>
+                <select id="edit-subtask-owner" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs bg-white font-semibold">
+                    <option value="">— Même personne que la mission —</option>
+                    <option value="parent">🎄 Parent</option>
+                    <option value="assiya">🧋 Assiya</option>
+                    <option value="shams">🎮 Shams</option>
+                    <option value="miya">🍄 Miya</option>
+                </select>
             </div>
             <div class="flex justify-end gap-2">
                 <button onclick="closeEditSubtaskModal()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl">Annuler</button>
@@ -1251,6 +1261,7 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
             document.getElementById('edit-subtask-label').textContent = task.title;
             document.getElementById('edit-subtask-text').value = sub.text || '';
             document.getElementById('edit-subtask-min').value = sub.min || '';
+            document.getElementById('edit-subtask-owner').value = sub.owner || '';
             const modal = document.getElementById('edit-subtask-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1278,6 +1289,12 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
                 sub.min = minVal;
             } else {
                 delete sub.min;
+            }
+            const ownerVal = document.getElementById('edit-subtask-owner').value;
+            if (ownerVal && ownerVal !== task.owner) {
+                sub.owner = ownerVal;
+            } else {
+                delete sub.owner;
             }
             saveState();
             closeEditSubtaskModal();
@@ -1878,7 +1895,10 @@ const urlUser = new URLSearchParams(window.location.search).get('u');
                         </td>
                         <td class="border border-stone-300 p-2">
                             <ul class="space-y-0.5">
-                                ${t.subtasks.map(s => `<li>☐ ${s.text}${s.min ? ` (${s.min} min)` : ''}</li>`).join('')}
+                                ${t.subtasks.map(s => {
+                                    const sp = s.owner && s.owner !== t.owner ? profiles.find(p => p.id === s.owner) : null;
+                                    return `<li>☐ ${s.text}${s.min ? ` (${s.min} min)` : ''}${sp ? ` <strong>→ ${sp.emoji} ${sp.name}</strong>` : ''}</li>`;
+                                }).join('')}
                             </ul>
                         </td>
                         <td class="border border-stone-300 p-2 text-center text-lg">☐</td>
@@ -2055,7 +2075,13 @@ if (activeProfile === 'parent') {                const count = state.requests.le
                                         <div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl px-2.5 py-2">
                                             <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
                                                 <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${t.id}', '${s.id}')" class="mt-0.5 w-4 h-4 rounded accent-emerald-700 shrink-0">
-                                                <span class="text-xs leading-snug ${s.done ? 'line-through text-stone-400' : 'text-stone-700'}">${s.text}</span>
+                                                <span class="text-xs leading-snug ${s.done ? 'line-through text-stone-400' : 'text-stone-700'}">
+                                                    ${s.text}
+                                                    ${s.owner && s.owner !== t.owner ? (() => {
+                                                        const sp = profiles.find(p => p.id === s.owner);
+                                                        return sp ? `<span class="inline-block ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${sp.badge}">${sp.emoji} ${sp.name}</span>` : '';
+                                                    })() : ''}
+                                                </span>
                                             </label>
                                             <div class="flex items-center gap-1 shrink-0">
                                                 ${s.min && !s.done ? `
